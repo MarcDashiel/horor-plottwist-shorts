@@ -1,13 +1,9 @@
-"""True 30 FPS 2D Storytelling Animation Engine (v5 — Real Activities, Props, Room Staging & Acting).
+"""True 30 FPS Multi-Character 2D Storytelling Animation Engine (v6 — Kota + Rich Village Ensemble).
 
-Bimo (Kota) & Pak Slamet (Desa) actually DO things inside the world:
-- Sitting at a study desk typing on a glowing laptop with steaming noodles & desk lamp
-- Checking glowing smartphone on the kos bed
-- Opening the wooden room door and peeking out into a flickering hallway
-- Physically walking across the room carrying a sapu ijuk (broom) or flashlight
-- Visible shockwave ripples vibrating off the window glass during knocks
-- Pulling open curtains to reveal the animated upside-down orange cat
-- Side-by-side interactive twist reaction (dropping the broom & facepalming while staring at the cat!)
+Supports up to 4 simultaneous characters on screen interacting naturally:
+- Kota: `bimo`
+- Desa Ensemble: `pak_slamet` (protagonist), `kang_ujang` (scaredy ronda buddy), `bu_yanti` (warung kopi auntie), `pak_rt` (village head)
+Plus animated props: steaming coffee & gorengan, flowing moonlit river under bamboo bridge, swaying rice paddies & fireflies, banana grove with eerie white silhouette, torn caleg banner + animated munching white goat (`kambing_putih`)!
 """
 
 from __future__ import annotations
@@ -23,7 +19,7 @@ import numpy as np
 
 W, H = 1080, 1920
 FPS = 30
-INK = (20, 18, 26)  # Deep comic ink outline (BGR)
+INK = (20, 18, 26)
 
 
 def _load_audio_envelope(wav_path: Path, fps: int = FPS) -> np.ndarray:
@@ -88,7 +84,7 @@ def _capsule_limb(
     p2: tuple[float, float],
     thickness: int,
     fill: tuple[int, int, int],
-    outline: int = 6,
+    outline: int = 5,
 ) -> None:
     a = (int(round(p1[0])), int(round(p1[1])))
     b = (int(round(p2[0])), int(round(p2[1])))
@@ -102,136 +98,121 @@ def _rot(ox: float, oy: float, length: float, deg: float) -> tuple[float, float]
 
 
 # =============================================================================
-# ATMOSPHERIC VFX & PROPS
+# ATMOSPHERIC VFX, FIREFLIES, FOG, VILLAGE PROPS & ANIMALS
 # =============================================================================
 
 def _draw_rain(img: np.ndarray, t: float, intensity: float) -> None:
-    if intensity <= 0.05:
+    if intensity <= 0.08:
         return
-    count = int(60 * intensity)
+    count = int(55 * intensity)
     overlay = img.copy()
     for i in range(count):
         seed = (i * 2654435761) & 0xFFFFFFFF
-        x0 = ((seed % W) + int(t * (220 + (i % 7) * 28))) % (W + 200) - 100
-        y0 = (((seed >> 10) % H) + int(t * (1180 + (i % 5) * 140))) % (H + 200) - 100
-        length = 34 + (i % 4) * 12
-        cv2.line(overlay, (x0, y0), (x0 - int(length * 0.22), y0 + length), (210, 200, 185), 2, cv2.LINE_AA)
-    cv2.addWeighted(overlay, 0.34 * min(1.0, intensity), img, 1.0 - 0.34 * min(1.0, intensity), 0, img)
+        x0 = ((seed % W) + int(t * (210 + (i % 7) * 24))) % (W + 200) - 100
+        y0 = (((seed >> 10) % H) + int(t * (1120 + (i % 5) * 130))) % (H + 200) - 100
+        length = 32 + (i % 4) * 10
+        cv2.line(overlay, (x0, y0), (x0 - int(length * 0.22), y0 + length), (205, 198, 182), 2, cv2.LINE_AA)
+    cv2.addWeighted(overlay, 0.30 * min(1.0, intensity), img, 1.0 - 0.30 * min(1.0, intensity), 0, img)
 
 
-def _draw_knock_ripples(img: np.ndarray, cx: int, cy: int, t: float) -> None:
-    """Visible comic shockwave rings vibrating off the window glass during knocks!"""
-    cycle = (t * 2.2) % 1.0
-    if cycle < 0.75:
-        for ring in range(3):
-            r = int(35 + (cycle * 190) + ring * 38)
-            cv2.circle(img, (cx, cy), r, (235, 240, 250), 5 - ring, cv2.LINE_AA)
-        # Sharp comic impact ticks
-        for ang in range(0, 360, 45):
-            p1 = _rot(cx, cy, 48 + cycle * 40, ang)
-            p2 = _rot(cx, cy, 78 + cycle * 55, ang)
-            cv2.line(img, (int(p1[0]), int(p1[1])), (int(p2[0]), int(p2[1])), (245, 245, 255), 4, cv2.LINE_AA)
+def _draw_fireflies(img: np.ndarray, t: float, count: int = 12) -> None:
+    for i in range(count):
+        fx = int((i * 197 + math.sin(t * (0.9 + (i % 4) * 0.3) + i) * 90) % W)
+        fy = int(560 + (i * 113) % 780 + math.cos(t * (1.2 + (i % 3) * 0.4) + i) * 45)
+        pulse = 0.5 + 0.5 * math.sin(t * 4.5 + i * 1.7)
+        if pulse > 0.35:
+            cv2.circle(img, (fx, fy), int(7 + pulse * 6), (90, 215, 235), -1, cv2.LINE_AA)
+            cv2.circle(img, (fx, fy), 4, (215, 255, 255), -1, cv2.LINE_AA)
 
 
-def _draw_shadow_entity_at_window(img: np.ndarray, wx: int, wy: int, ww: int, wh: int, t: float) -> None:
-    sway = math.sin(t * 2.1) * 14
-    cx = int(wx + ww * 0.56 + sway)
-    cy = int(wy + wh * 0.52)
-    sil = img.copy()
-    cv2.ellipse(sil, (cx, cy - 55), (68, 82), 0, 0, 360, (10, 8, 14), -1, cv2.LINE_AA)
-    cv2.ellipse(sil, (cx, cy + 120), (140, 145), 0, 0, 360, (10, 8, 14), -1, cv2.LINE_AA)
-    tap = int(abs(math.sin(t * 8.0)) * 12)
-    hx, hy = cx - 95, cy + 35 - tap
-    cv2.ellipse(sil, (hx, hy), (22, 28), -15, 0, 360, (24, 22, 32), -1, cv2.LINE_AA)
-    for fi in range(-2, 3):
-        cv2.line(sil, (hx + fi * 8, hy - 18), (hx + fi * 10, hy - 50), (24, 22, 32), 6, cv2.LINE_AA)
-    cv2.addWeighted(sil, 0.85, img, 0.15, 0, img)
-    if math.sin(t * 2.3) > -0.7:
-        cv2.circle(img, (cx - 22, cy - 60), 7, (220, 235, 250), -1, cv2.LINE_AA)
-        cv2.circle(img, (cx + 18, cy - 60), 7, (220, 235, 250), -1, cv2.LINE_AA)
+def _draw_drifting_fog(img: np.ndarray, t: float, y_base: int = 1350, alpha: float = 0.25) -> None:
+    fog = np.zeros_like(img)
+    for k in range(5):
+        cx = int(((k * 320 + t * (32 + k * 8)) % (W + 520)) - 260)
+        cy = y_base + (k % 3) * 85
+        cv2.ellipse(fog, (cx, cy), (380, 105), 0, 0, 360, (195, 190, 180), -1, cv2.LINE_AA)
+    fog = cv2.GaussianBlur(fog, (81, 81), 0)
+    cv2.addWeighted(fog, alpha, img, 1.0, 0, img)
 
 
-def _draw_kost_window(
-    img: np.ndarray,
-    wx: int,
-    wy: int,
-    ww: int,
-    wh: int,
-    t: float,
-    has_shadow: bool,
-    curtain_open: float,
-    knock_ripple: bool = False,
-) -> None:
-    cv2.rectangle(img, (wx, wy), (wx + ww, wy + wh), (48, 30, 22), -1)
-    cv2.rectangle(img, (wx, wy + wh // 2), (wx + ww, wy + wh), (32, 22, 18), -1)
-    mx, my = wx + int(ww * 0.25), wy + int(wh * 0.22)
-    cv2.circle(img, (mx, my), 56, (210, 225, 235), -1, cv2.LINE_AA)
-    clx = wx + int(((t * 18) % (ww + 160)) - 80)
-    cv2.ellipse(img, (clx, my + 24), (85, 22), 0, 0, 360, (68, 52, 46), -1, cv2.LINE_AA)
-    _poly(img, [(wx, wy + wh), (wx, wy + wh - 110), (wx + ww * 0.35, wy + wh - 155), (wx + ww * 0.65, wy + wh - 95), (wx + ww, wy + wh - 140), (wx + ww, wy + wh)], (20, 16, 18), outline=3)
-    for i in range(20):
-        rx = wx + 20 + (i * 73) % max(1, ww - 40)
-        ry = wy + int(((i * 97 + t * (160 + (i % 4) * 35)) % max(1, wh - 30)))
-        cv2.line(img, (rx, ry), (rx - 4, ry + 26), (170, 160, 145), 2, cv2.LINE_AA)
-    if has_shadow:
-        _draw_shadow_entity_at_window(img, wx, wy, ww, wh, t)
-    cv2.rectangle(img, (wx, wy), (wx + ww, wy + wh), (38, 32, 40), 14)
-    cv2.line(img, (wx + ww // 2, wy), (wx + ww // 2, wy + wh), (38, 32, 40), 10)
-    cv2.line(img, (wx, wy + wh // 2), (wx + ww, wy + wh // 2), (38, 32, 40), 10)
-    cv2.rectangle(img, (wx, wy), (wx + ww, wy + wh), INK, 6)
-    cw = int(ww * (0.48 - 0.42 * curtain_open))
-    sway = int(math.sin(t * 2.6) * 8)
-    _poly(img, [(wx - 18, wy - 14), (wx + cw, wy - 14), (wx + cw + sway, wy + wh + 35), (wx - 22, wy + wh + 35)], (72, 62, 78), outline=5)
-    _poly(img, [(wx + ww - cw, wy - 14), (wx + ww + 18, wy - 14), (wx + ww + 22, wy + wh + 35), (wx + ww - cw - sway, wy + wh + 35)], (65, 55, 70), outline=5)
-    if knock_ripple:
-        _draw_knock_ripples(img, wx + ww // 2, wy + wh // 2, t)
+def _draw_banana_tree(img: np.ndarray, tx: float, base_y: float, h_trunk: float, t: float, side: int) -> None:
+    sway = math.sin(t * 2.1 + tx * 0.01) * 24
+    top_x = tx + sway * 0.45
+    top_y = base_y - h_trunk
+    _poly(img, [(tx - 26, base_y), (tx + 26, base_y), (top_x + 16, top_y), (top_x - 16, top_y)], (32, 54, 34), outline=5)
+    for ang, ln in [(-155, 260), (-115, 240), (-30, 265), (15, 250), (50, 210)]:
+        a = ang + sway * 0.35
+        tip = _rot(top_x, top_y + 15, ln, a)
+        mid1 = _rot(top_x, top_y + 15, ln * 0.55, a - 16)
+        mid2 = _rot(top_x, top_y + 15, ln * 0.55, a + 16)
+        _poly(img, [(top_x, top_y + 15), mid1, tip, mid2], (28, 66, 38), outline=5)
 
 
-def _draw_tangled_orange_cat(img: np.ndarray, cat_x: int, cat_y: int, t: float, scale: float = 1.0) -> None:
-    """Animated chubby orange cat tangled upside-down in clothesline clutching polka-dot boxers."""
-    sway = math.sin(t * 4.5) * 14 * scale
-    cy = int(cat_y + sway)
-    # Clothesline rope
-    cv2.line(img, (int(cat_x - 500 * scale), int(cat_y - 230 * scale)), (cat_x, int(cy - 175 * scale)), INK, max(4, int(7 * scale)), cv2.LINE_AA)
-    cv2.line(img, (cat_x, int(cy - 175 * scale)), (int(cat_x + 500 * scale), int(cat_y - 230 * scale)), INK, max(4, int(7 * scale)), cv2.LINE_AA)
-    # Swishing tail
-    tail_x = cat_x + int((150 + math.sin(t * 7.2) * 55) * scale)
-    tail_y = cy - int((160 - math.cos(t * 7.2) * 25) * scale)
-    _capsule_limb(img, (cat_x + 80 * scale, cy - 80 * scale), (tail_x, tail_y), int(34 * scale), (45, 138, 235), outline=max(3, int(6 * scale)))
-    # Chubby body
-    _ellipse(img, (cat_x, cy), (145 * scale, 165 * scale), 0, (48, 142, 238), outline=max(3, int(6 * scale)))
-    _ellipse(img, (cat_x, cy + 15 * scale), (92 * scale, 110 * scale), 0, (135, 195, 248), outline=0)
-    for sy in (-65, -20, 25):
-        cv2.line(img, (int(cat_x - 130 * scale), int(cy + sy * scale)), (int(cat_x - 75 * scale), int(cy + (sy + 10) * scale)), (24, 82, 168), max(4, int(11 * scale)), cv2.LINE_AA)
-        cv2.line(img, (int(cat_x + 75 * scale), int(cy + (sy + 10) * scale)), (int(cat_x + 130 * scale), int(cy + sy * scale)), (24, 82, 168), max(4, int(11 * scale)), cv2.LINE_AA)
-    # Polka-dot boxers held in paws
+def _draw_eerie_white_silhouette(img: np.ndarray, cx: int, cy: int, t: float, scale: float = 1.0) -> None:
+    """Tall ghostly white swaying figure (looks terrifying in dark fog — turns out to be a torn banner!)."""
+    sway = math.sin(t * 2.6) * 22 * scale
     _poly(img, [
-        (cat_x - 110 * scale, cy - 55 * scale), (cat_x + 110 * scale, cy - 55 * scale),
-        (cat_x + 125 * scale, cy + 75 * scale), (cat_x + 12 * scale, cy + 75 * scale),
-        (cat_x, cy + 35 * scale), (cat_x - 12 * scale, cy + 75 * scale),
-        (cat_x - 125 * scale, cy + 75 * scale),
-    ], (242, 242, 246), outline=max(3, int(6 * scale)))
-    for px, py, pcol in [(-65, -15, (60, 60, 230)), (55, -10, (220, 140, 40)), (-40, 40, (60, 190, 90)), (48, 38, (60, 60, 230)), (5, -20, (50, 185, 235))]:
-        cv2.circle(img, (int(cat_x + px * scale), int(cy + py * scale)), max(4, int(15 * scale)), pcol, -1, cv2.LINE_AA)
-    # Upside-down annoyed head
-    hx, hy = cat_x, int(cy + 185 * scale)
-    _poly(img, [(hx - 85 * scale, hy + 45 * scale), (hx - 115 * scale, hy + 130 * scale), (hx - 25 * scale, hy + 75 * scale)], (48, 142, 238), outline=max(3, int(6 * scale)))
-    _poly(img, [(hx + 85 * scale, hy + 45 * scale), (hx + 115 * scale, hy + 130 * scale), (hx + 25 * scale, hy + 75 * scale)], (48, 142, 238), outline=max(3, int(6 * scale)))
-    _ellipse(img, (hx, hy), (112 * scale, 92 * scale), 0, (48, 142, 238), outline=max(3, int(6 * scale)))
-    blink = (t % 2.4) > 2.25
-    for ex in (hx - 44 * scale, hx + 44 * scale):
-        if blink:
-            cv2.line(img, (int(ex - 26 * scale), int(hy + 10 * scale)), (int(ex + 26 * scale), int(hy + 10 * scale)), INK, max(3, int(6 * scale)), cv2.LINE_AA)
-        else:
-            _circle(img, (ex, hy + 10 * scale), 28 * scale, (90, 228, 250), outline=max(3, int(5 * scale)))
-            cv2.circle(img, (int(ex), int(hy + 10 * scale)), max(3, int(10 * scale)), INK, -1, cv2.LINE_AA)
-            _poly(img, [(ex - 30 * scale, hy - 20 * scale), (ex + 30 * scale, hy - 20 * scale), (ex + 30 * scale, hy + 2 * scale), (ex - 30 * scale, hy + 2 * scale)], (48, 142, 238), outline=max(2, int(4 * scale)))
-    _poly(img, [(hx - 12 * scale, hy - 25 * scale), (hx + 12 * scale, hy - 25 * scale), (hx, hy - 12 * scale)], (145, 130, 235), outline=3)
-    cv2.line(img, (int(hx - 22 * scale), int(hy - 42 * scale)), (int(hx + 22 * scale), int(hy - 42 * scale)), INK, max(3, int(5 * scale)), cv2.LINE_AA)
+        (cx - 48 * scale + sway * 0.5, cy - 170 * scale),
+        (cx + 48 * scale + sway * 0.5, cy - 170 * scale),
+        (cx + 76 * scale + sway, cy + 165 * scale),
+        (cx + 22 * scale + sway, cy + 130 * scale),
+        (cx - 10 * scale + sway, cy + 175 * scale),
+        (cx - 68 * scale + sway, cy + 145 * scale),
+    ], (212, 218, 224), outline=5)
+    # Ghostly waving cloth arm!
+    arm_tip = (cx + 125 * scale + sway * 1.3, cy - 85 * scale + math.sin(t * 5.2) * 28 * scale)
+    _poly(img, [(cx + 35 * scale + sway * 0.5, cy - 95 * scale), arm_tip, (cx + 45 * scale + sway * 0.5, cy - 25 * scale)], (205, 212, 218), outline=4)
+    _circle(img, (cx + sway * 0.4, cy - 205 * scale), 44 * scale, (218, 224, 230), outline=5)
+    # Two dark hollow spots (later revealed as printed eyes on the caleg banner!)
+    cv2.circle(img, (int(cx - 16 * scale + sway * 0.4), int(cy - 210 * scale)), max(3, int(6 * scale)), (35, 35, 42), -1)
+    cv2.circle(img, (int(cx + 16 * scale + sway * 0.4), int(cy - 210 * scale)), max(3, int(6 * scale)), (35, 35, 42), -1)
+
+
+def _draw_caleg_banner_and_goat(img: np.ndarray, cx: int, cy: int, t: float) -> None:
+    """Hilarious Indonesian village twist: torn white caleg banner on bamboo pole + munching white goat!"""
+    sway = math.sin(t * 3.8) * 18
+    # Tall bamboo pole
+    _capsule_limb(img, (cx, cy + 220), (cx + sway * 0.3, cy - 340), 16, (72, 138, 108), outline=4)
+    # Torn white campaign banner flapping on the bamboo pole!
+    _poly(img, [
+        (cx - 95 + sway * 0.4, cy - 310),
+        (cx + 115 + sway * 0.4, cy - 310),
+        (cx + 135 + sway, cy + 15),
+        (cx + 45 + sway, cy - 30),
+        (cx - 15 + sway, cy + 25),
+        (cx - 85 + sway, cy - 20),
+    ], (242, 244, 248), outline=5)
+    # Funny printed politician cartoon portrait & red ribbon on banner
+    _circle(img, (cx + 10 + sway * 0.6, cy - 210), 48, (150, 185, 225), outline=4)
+    _poly(img, [(cx - 34 + sway * 0.6, cy - 240), (cx + 54 + sway * 0.6, cy - 240), (cx + 48 + sway * 0.6, cy - 280), (cx - 28 + sway * 0.6, cy - 280)], (28, 26, 34), outline=3)
+    cv2.putText(img, "NO. 99", (int(cx - 58 + sway * 0.7), int(cy - 110)), cv2.FONT_HERSHEY_DUPLEX, 1.0, (40, 40, 215), 3, cv2.LINE_AA)
+    cv2.putText(img, "COBLOS!", (int(cx - 72 + sway * 0.8), int(cy - 65)), cv2.FONT_HERSHEY_DUPLEX, 0.9, (25, 95, 195), 3, cv2.LINE_AA)
+
+    # ANIMATED WHITE VILLAGE GOAT (Kambing Putih) chewing the bottom of the banner!
+    gx, gy = cx + 110, cy + 135
+    chew = math.sin(t * 11.0) * 8
+    # Goat legs
+    for lx in (-55, -25, 30, 60):
+        _capsule_limb(img, (gx + lx, gy + 35), (gx + lx, gy + 125), 16, (232, 232, 238), outline=4)
+    # Fluffy white goat body
+    _ellipse(img, (gx, gy), (92, 62), 0, (242, 242, 248), outline=5)
+    # Wagging tiny tail
+    _capsule_limb(img, (gx + 85, gy - 15), (gx + 115, gy - 45 + math.sin(t * 9) * 14), 14, (242, 242, 248), outline=4)
+    # Goat neck & chewing head facing left toward banner
+    hx, hy = gx - 92, gy - 55 + chew * 0.5
+    _capsule_limb(img, (gx - 55, gy - 10), (hx + 18, hy + 18), 32, (242, 242, 248), outline=5)
+    # Horns & floppy ears
+    _capsule_limb(img, (hx + 8, hy - 32), (hx + 28, hy - 72), 10, (125, 118, 110), outline=3)
+    _ellipse(img, (hx + 26, hy - 10), (24, 12), 25, (235, 235, 242), outline=4)
+    _ellipse(img, (hx, hy), (48, 36), -12, (245, 245, 250), outline=5)
+    # Goofy blank goat eye + goatee + chewing jaw
+    _circle(img, (hx - 10, hy - 8), 11, (255, 255, 255), outline=3)
+    cv2.circle(img, (int(hx - 12), int(hy - 8)), 5, INK, -1)
+    _poly(img, [(hx - 35, hy + 20 + chew), (hx - 15, hy + 24 + chew), (hx - 26, hy + 52 + chew)], (220, 220, 228), outline=3)
 
 
 # =============================================================================
-# RICH MULTI-LAYER SCENES (WITH FOREGROUND PROPS FOR REAL ACTIVITIES!)
+# 7 RICH VILLAGE SCENES + KOTA SCENES
 # =============================================================================
 
 def _render_scene_background(
@@ -244,166 +225,243 @@ def _render_scene_background(
 ) -> np.ndarray:
     img = np.zeros((H, W, 3), dtype=np.uint8)
 
-    if scene_id == "kost_desk_studying":
-        # Cozy-eerie late-night kost room behind Bimo's study desk!
-        img[:] = (46, 36, 34)
-        # Wall clock showing 02:14 + wall shelf with books
-        _circle(img, (175, 310), 62, (182, 180, 174), outline=5)
-        cv2.line(img, (175, 310), (206, 294), INK, 5, cv2.LINE_AA)
-        cv2.line(img, (175, 310), (175, 265), (45, 45, 165), 4, cv2.LINE_AA)
-        # Window right behind Bimo's shoulder (with knock ripples when it knocks!)
-        _draw_kost_window(img, 540, 220, 460, 620, t, has_shadow=has_shadow, curtain_open=0.22, knock_ripple=knock_ripple)
-        # Warm desk lamp glow cone on left
-        cone = img.copy()
-        _poly(cone, [(130, 740), (240, 740), (620, 1400), (20, 1400)], (110, 168, 215), outline=0)
-        cv2.addWeighted(cone, 0.24, img, 0.76, 0, img)
+    # --- 1. WARUNG KOPI MALAM (Warm cozy village coffee stall!) ---
+    if scene_id == "warung_kopi_malam":
+        # Night sky outside warung roof
+        img[:] = (38, 28, 26)
+        # Woven bamboo back wall (gedek bambu)
+        _poly(img, [(0, 220), (W, 220), (W, 1380), (0, 1380)], (58, 72, 92), outline=6)
+        for by in range(280, 1360, 80):
+            cv2.line(img, (0, by), (W, by), (44, 56, 74), 3)
+        for bx in range(60, W, 110):
+            cv2.line(img, (bx, 220), (bx, 1380), (44, 56, 74), 3)
+        # Open dark window to village road behind
+        _poly(img, [(640, 340), (1020, 340), (1020, 860), (640, 860)], (28, 22, 22), outline=6)
+        _circle(img, (890, 450), 42, (205, 220, 232), outline=0)
+        # Hanging tin roof & WARM YELLOW BULB glowing over the warung!
+        _poly(img, [(0, 0), (W, 0), (W, 250), (0, 250)], (36, 32, 38), outline=6)
+        cv2.line(img, (540, 180), (540, 340), INK, 5)
+        glow = img.copy()
+        _poly(glow, [(470, 355), (610, 355), (W, 1520), (0, 1520)], (90, 175, 240), outline=0)
+        cv2.addWeighted(glow, 0.28, img, 0.72, 0, img)
+        _circle(img, (540, 360), 28, (170, 235, 255), outline=4)
+        # Hanging snack sachets (kopi sachet!) along the top beam
+        for sx in range(80, 480, 75):
+            _poly(img, [(sx, 250), (sx + 48, 250), (sx + 48, 330), (sx, 330)], (55, 65, 190) if (sx // 75) % 2 == 0 else (45, 155, 75), outline=3)
 
-    elif scene_id == "kost_bed_phone":
-        # Dark bedroom corner with bed headboard & wall poster
-        img[:] = (40, 32, 34)
-        _draw_kost_window(img, 580, 210, 420, 560, t, has_shadow=has_shadow, curtain_open=0.18, knock_ripple=knock_ripple)
-        # Bed headboard & pillow behind Bimo
-        _poly(img, [(40, 880), (740, 880), (740, 1520), (40, 1520)], (58, 44, 42), outline=6)
-        _ellipse(img, (400, 1040), (220, 85), -4, (148, 146, 156), outline=5)
+    # --- 2. JALAN DESA GELAP (Winding dark village dirt road!) ---
+    elif scene_id == "jalan_desa_gelap":
+        img[:] = (38, 26, 20)
+        _circle(img, (200, 250), 76, (212, 226, 238), outline=0)
+        # Distant dark trees & glowing village house silhouette
+        _poly(img, [(0, 880), (W, 880), (W, H), (0, H)], (24, 38, 26), outline=4)
+        # Winding dirt path in perspective
+        _poly(img, [(460, 890), (620, 890), (960, H), (120, H)], (50, 56, 54), outline=5)
+        # Wooden bamboo fences on both sides
+        for fy in range(960, 1650, 130):
+            prog = (fy - 890) / 800.0
+            lx = int(430 - prog * 340)
+            rx = int(650 + prog * 340)
+            _capsule_limb(img, (lx, fy), (lx, fy - int(110 * prog + 45)), 12, (56, 68, 78), outline=3)
+            _capsule_limb(img, (rx, fy), (rx, fy - int(110 * prog + 45)), 12, (56, 68, 78), outline=3)
+        # Distant warm house window glow
+        _poly(img, [(690, 760), (880, 760), (880, 890), (690, 890)], (36, 32, 34), outline=4)
+        _poly(img, [(665, 765), (785, 690), (905, 765)], (48, 38, 36), outline=4)
+        _poly(img, [(760, 795), (815, 795), (815, 845), (760, 845)], (110, 195, 240), outline=3)
+        _draw_fireflies(img, t, 14)
+        _draw_drifting_fog(img, t, 1450, 0.24)
 
-    elif scene_id == "kost_door_corridor":
-        # Split view: dark kost room left, CRACKED-OPEN DOOR revealing flickering long hallway right!
-        img[:] = (36, 30, 32)
-        vx, vy = 690, 780
-        # Hallway depth on right half
-        _poly(img, [(360, 160), (W, 160), (W, 1560), (360, 1560)], (28, 24, 28), outline=5)
-        _poly(img, [(360, 160), (W, 160), (vx + 110, vy - 170), (vx - 110, vy - 170)], (20, 18, 22), outline=4)
-        _poly(img, [(360, 1560), (W, 1560), (vx + 110, vy + 210), (vx - 110, vy + 210)], (44, 38, 42), outline=4)
-        # Empty neighbor doors along corridor
-        _poly(img, [(840, 460), (995, 360), (995, 1320), (840, 1180)], (52, 42, 40), outline=5)
-        # Flickering corridor fluorescent bulb!
-        on = (int(t * 15) % 9) not in (0, 1, 4)
-        col = (225, 240, 245) if on else (45, 45, 50)
-        _poly(img, [(605, 250), (785, 250), (765, 282), (625, 282)], col, outline=4)
-        if on:
-            glow = img.copy()
-            _poly(glow, [(610, 282), (780, 282), (960, 1400), (440, 1400)], (145, 165, 180), outline=0)
-            cv2.addWeighted(glow, 0.16, img, 0.84, 0, img)
-        # Wooden door frame on left edge (swung open!)
-        _poly(img, [(0, 140), (370, 140), (370, 1620), (0, 1620)], (48, 36, 36), outline=6)
-        _poly(img, [(330, 160), (435, 230), (435, 1540), (330, 1600)], (76, 56, 46), outline=6)
-        _circle(img, (415, 920), 16, (180, 170, 120), outline=4)  # Doorknob!
+    # --- 3. SAWAH MALAM BERKABUT (Moonlit terraced rice paddies + mountain + gubuk!) ---
+    elif scene_id == "sawah_malam_kabut":
+        img[:] = (42, 28, 20)
+        _circle(img, (840, 260), 84, (215, 228, 240), outline=0)
+        # Distant Javanese volcanic mountain silhouettes
+        _poly(img, [(0, 820), (260, 520), (540, 780), (810, 560), (W, 800), (W, 920), (0, 920)], (30, 24, 24), outline=4)
+        # Terraced moonlit rice paddies (sawah berundak!)
+        for idx, (ry, col) in enumerate([(860, (24, 52, 32)), (1040, (28, 62, 36)), (1240, (22, 48, 28)), (1460, (32, 66, 38))]):
+            _poly(img, [(0, ry), (W, ry - 25), (W, ry + 260), (0, ry + 260)], col, outline=5)
+            # Swaying paddy stalks!
+            sw = math.sin(t * 2.5 + idx) * 12
+            for sx in range(25, W, 52):
+                cv2.line(img, (sx, ry + 35), (int(sx + sw), ry - 28), (38, 86, 48), 4, cv2.LINE_AA)
+        # Wooden gubuk sawah (rice field hut) on right horizon
+        _poly(img, [(770, 790), (960, 790), (930, 900), (800, 900)], (44, 38, 36), outline=4)
+        _poly(img, [(745, 795), (865, 715), (985, 795)], (54, 48, 42), outline=4)
+        # Narrow dirt footpath (pematang sawah) in foreground
+        _poly(img, [(0, 1480), (W, 1430), (W, H), (0, H)], (44, 48, 46), outline=5)
+        if has_shadow:
+            _draw_eerie_white_silhouette(img, 820, 1020, t, scale=0.62)
+        _draw_fireflies(img, t, 16)
+        _draw_drifting_fog(img, t, 1220, 0.30)
 
-    elif scene_id == "kost_bedroom_dark":
-        img[:] = (48, 38, 34)
-        _poly(img, [(0, 1360), (W, 1360), (W, H), (0, H)], (34, 26, 26), outline=5)
-        for fx in range(0, W, 180):
-            cv2.line(img, (fx, 1360), (fx - 90, H), (24, 18, 20), 3)
-        _draw_kost_window(img, 450, 250, 520, 680, t, has_shadow=has_shadow, curtain_open=curtain_open, knock_ripple=knock_ripple)
-        _poly(img, [(0, 1180), (430, 1180), (400, 1460), (0, 1460)], (64, 52, 68), outline=5)
-        swing = math.sin(t * 2.1) * 24
-        bx, by = int(540 + swing), 175
-        cv2.line(img, (540, 0), (bx, by), INK, 5, cv2.LINE_AA)
-        flicker = 0.25 if (int(t * 14) % 19 == 0) else 1.0
-        if flicker > 0.5:
-            cone = img.copy()
-            _poly(cone, [(bx - 22, by + 18), (bx + 22, by + 18), (bx + 430, 1500), (bx - 430, 1500)], (115, 130, 145), outline=0)
-            cv2.addWeighted(cone, 0.20, img, 0.80, 0, img)
-        _circle(img, (bx, by + 14), 24, (195, 225, 240) if flicker > 0.5 else (65, 65, 70), outline=4)
+    # --- 4. JEMBATAN SUNGAI BERKABUT (Wooden bridge over shimmering animated river!) ---
+    elif scene_id == "jembatan_sungai_kabut":
+        img[:] = (36, 26, 22)
+        _circle(img, (240, 240), 78, (215, 228, 240), outline=0)
+        # Far river bank & dark silhouettes of banana trees across the river
+        _poly(img, [(0, 860), (W, 860), (W, 1020), (0, 1020)], (22, 34, 24), outline=4)
+        _draw_banana_tree(img, 890, 910, 260, t, 1)
+        _draw_banana_tree(img, 140, 920, 240, t, -1)
+        if has_shadow:
+            _draw_eerie_white_silhouette(img, 790, 800, t, scale=0.58)
+        # ANIMATED FLOWING MOONLIT RIVER (Sungai mengalir!)
+        _poly(img, [(0, 980), (W, 980), (W, H), (0, H)], (56, 38, 26), outline=0)
+        for ri in range(28):
+            ry = 1020 + (ri * 32)
+            rx = int(((ri * 173 + t * (95 + (ri % 4) * 28)) % (W + 240)) - 120)
+            rw = 75 + (ri % 3) * 38
+            cv2.line(img, (rx, ry), (rx + rw, ry), (145, 162, 178), 3, cv2.LINE_AA)
+        # ICONIC WOODEN / BAMBOO VILLAGE BRIDGE across the river!
+        _poly(img, [(0, 1280), (W, 1240), (W, 1460), (0, 1510)], (52, 68, 86), outline=6)
+        for px in range(40, W, 95):
+            cv2.line(img, (px, 1265), (px - 20, 1485), INK, 4)
+        # Bamboo bridge railings & vertical posts
+        cv2.line(img, (0, 1080), (W, 1045), (62, 92, 96), 14, cv2.LINE_AA)
+        cv2.line(img, (0, 1080), (W, 1045), INK, 4, cv2.LINE_AA)
+        for px in range(70, W, 220):
+            _capsule_limb(img, (px, 1340), (px, 1040), 16, (62, 92, 96), outline=4)
+        _draw_drifting_fog(img, t, 1480, 0.34)
+        _draw_fireflies(img, t, 10)
 
-    elif scene_id in ("kost_window_closeup", "kost_curtain_reveal"):
-        img[:] = (34, 26, 26)
-        _draw_kost_window(img, 90, 210, 900, 1280, t, has_shadow=has_shadow, curtain_open=curtain_open, knock_ripple=knock_ripple)
-        _draw_rain(img, t, max(0.55, rain_intensity))
-
-    elif scene_id == "kost_exterior_rain":
-        img[:] = (42, 26, 20)
-        _circle(img, (210, 280), 92, (200, 215, 228), outline=0)
-        _poly(img, [(320, 260), (W, 200), (W, H), (360, H)], (58, 52, 54), outline=6)
-        for fl, wy in enumerate([390, 820, 1250]):
-            fill = (105, 135, 155) if fl == 0 else (26, 22, 24)
-            _poly(img, [(520, wy), (860, wy - 20), (860, wy + 250), (520, wy + 265)], fill, outline=6)
-            if fl == 0 and knock_ripple:
-                _draw_knock_ripples(img, 690, wy + 120, t)
-        cv2.line(img, (0, 620), (360, 740), INK, 4, cv2.LINE_AA)
-        cv2.line(img, (0, 670), (360, 810), INK, 3, cv2.LINE_AA)
-        _draw_rain(img, t, max(0.8, rain_intensity))
-
-    elif scene_id in ("village_banana_grove", "village_porch_night", "village_pos_ronda"):
-        img[:] = (40, 30, 24)
-        _circle(img, (810, 260), 86, (212, 224, 235), outline=0)
-        _poly(img, [(0, 1280), (W, 1280), (W, H), (0, H)], (28, 36, 26), outline=5)
-        _poly(img, [(380, 1280), (700, 1280), (920, H), (160, H)], (44, 48, 42), outline=4)
-        sway = math.sin(t * 2.2) * 26
-        for side, tx in [(-1, 140), (1, 930)]:
-            _poly(img, [(tx - 32, 1340), (tx + 32, 1340), (tx + 18 + sway * 0.4, 520), (tx - 18 + sway * 0.4, 520)], (30, 48, 32), outline=5)
-            for ang in (-35, 10, 55):
-                lx, ly = _rot(tx + sway * 0.4, 560, 290, ang if side < 0 else 180 - ang)
-                _poly(img, [(tx + sway * 0.4, 550), (lx, ly - 35), (lx + side * 40, ly + 15), (tx + sway * 0.4, 600)], (26, 58, 34), outline=5)
+    # --- 5. KEBUN PISANG MALAM (Dense moonlit banana grove with tall ghostly white silhouette!) ---
+    elif scene_id == "kebun_pisang_malam":
+        img[:] = (34, 26, 22)
+        _circle(img, (790, 230), 78, (212, 226, 238), outline=0)
+        _poly(img, [(0, 1240), (W, 1240), (W, H), (0, H)], (24, 38, 26), outline=5)
+        _poly(img, [(340, 1240), (740, 1240), (960, H), (120, H)], (42, 48, 42), outline=4)
+        _draw_banana_tree(img, 140, 1320, 740, t, -1)
+        _draw_banana_tree(img, 930, 1310, 760, t, 1)
+        _draw_banana_tree(img, 360, 1260, 560, t, -1)
+        if has_shadow:
+            _draw_eerie_white_silhouette(img, 650, 990, t, scale=1.05)
+        _draw_drifting_fog(img, t, 1340, 0.36)
         _draw_rain(img, t, rain_intensity)
 
-    elif scene_id == "twist_cat_clothesline":
-        img[:] = (110, 150, 185)
+    # --- 6. POS RONDA DESA (Wooden village guard post + swaying bamboo kentongan!) ---
+    elif scene_id == "pos_ronda_desa":
+        img[:] = (36, 28, 24)
+        _poly(img, [(0, 1320), (W, 1320), (W, H), (0, H)], (30, 38, 30), outline=5)
+        # Wooden Pos Ronda structure
+        _poly(img, [(80, 420), (1000, 420), (1000, 1480), (80, 1480)], (44, 52, 62), outline=6)
+        _poly(img, [(20, 440), (540, 210), (1060, 440)], (46, 38, 42), outline=6)
+        # Wooden bench inside pos ronda
+        _poly(img, [(120, 1200), (960, 1200), (960, 1320), (120, 1320)], (64, 80, 98), outline=5)
+        # Hanging bamboo KENTONGAN swaying in the night breeze!
+        ksway = math.sin(t * 2.8) * 14
+        cv2.line(img, (860, 420), (int(860 + ksway), 540), INK, 5)
+        _ellipse(img, (860 + ksway, 660), (36, 118), 0, (76, 124, 110), outline=5)
+        cv2.line(img, (int(860 + ksway), 595), (int(860 + ksway), 725), INK, 10)
+        # Flickering pos ronda bulb
+        on = (int(t * 14) % 15) != 0
+        if on:
+            glow = img.copy()
+            _poly(glow, [(500, 470), (580, 470), (980, 1480), (100, 1480)], (115, 175, 220), outline=0)
+            cv2.addWeighted(glow, 0.22, img, 0.78, 0, img)
+        _circle(img, (540, 470), 22, (195, 235, 250) if on else (55, 55, 60), outline=4)
+
+    # --- 7. TWIST DESA REVEAL (Warm comedic spotlight + torn caleg banner + munching white goat!) ---
+    elif scene_id == "twist_desa_reveal":
+        img[:] = (106, 152, 188)
         cx, cy = W // 2, 860
         for r_idx in range(12):
-            a1 = r_idx * 30 + t * 25
-            _poly(img, [(cx, cy), _rot(cx, cy, 1400, a1), _rot(cx, cy, 1400, a1 + 14)], (145, 195, 235), outline=0)
-        cv2.rectangle(img, (40, 160), (W - 40, 1580), (48, 42, 50), 22)
-        _draw_tangled_orange_cat(img, W // 2, 860, t, scale=1.0)
+            a1 = r_idx * 30 + t * 22
+            _poly(img, [(cx, cy), _rot(cx, cy, 1400, a1), _rot(cx, cy, 1400, a1 + 14)], (142, 192, 232), outline=0)
+        _poly(img, [(0, 1240), (W, 1240), (W, H), (0, H)], (52, 92, 58), outline=5)
+        _draw_banana_tree(img, 110, 1290, 620, t, -1)
+        _draw_caleg_banner_and_goat(img, 710, 940, t)
 
-    else:  # twist_bimo_cat_reaction — side-by-side interactive comedy staging!
-        img[:] = (102, 138, 168)
-        # Warm interior room on left + open window with the tangled orange cat visible outside on right!
-        _poly(img, [(0, 0), (540, 0), (540, H), (0, H)], (74, 88, 102), outline=0)
-        _poly(img, [(520, 220), (1040, 220), (1040, 1340), (520, 1340)], (132, 182, 220), outline=10)
-        _draw_tangled_orange_cat(img, 785, 760, t, scale=0.62)
+    else:
+        # Fallback clean dark village/room backdrop
+        img[:] = (42, 34, 32)
+        _poly(img, [(0, 1340), (W, 1340), (W, H), (0, H)], (30, 26, 26), outline=5)
 
     return img
 
 
-def _draw_foreground_activity_props(img: np.ndarray, scene_id: str, t: float) -> None:
-    """Draw foreground furniture/props IN FRONT of the character so they sit AT the desk or IN bed!"""
-    if scene_id == "kost_desk_studying":
-        # Wooden study desk surface in foreground
-        _poly(img, [(0, 1210), (W, 1210), (W, 1560), (0, 1560)], (64, 52, 74), outline=6)
-        _poly(img, [(0, 1210), (W, 1210), (W, 1255), (0, 1255)], (86, 70, 96), outline=5)
-        # Open glowing laptop on desk!
-        _poly(img, [(260, 1140), (630, 1140), (660, 1245), (230, 1245)], (135, 138, 148), outline=5)
-        _poly(img, [(285, 965), (605, 965), (628, 1140), (262, 1140)], (175, 220, 245), outline=6)
-        # Screen typing code/essay lines
-        for row in range(4):
-            w_line = 120 + ((int(t * 10) + row * 37) % 140)
-            cv2.line(img, (310, 1005 + row * 28), (310 + w_line, 1005 + row * 28), (95, 135, 160), 6, cv2.LINE_AA)
-        # Steaming cup noodle on right of desk!
-        _poly(img, [(730, 1110), (855, 1110), (835, 1245), (750, 1245)], (72, 135, 235), outline=5)
-        for st_i in range(3):
-            sx = 770 + st_i * 22 + int(math.sin(t * 4 + st_i) * 8)
-            sy = 1095 - int(((t * 35 + st_i * 20) % 60))
-            cv2.circle(img, (sx, sy), 10, (215, 215, 220), 2, cv2.LINE_AA)
-        # Desk lamp stand on far left
-        _capsule_limb(img, (110, 1240), (140, 820), 16, (90, 95, 105), outline=4)
-        _poly(img, [(95, 760), (230, 740), (255, 825), (120, 835)], (75, 125, 175), outline=5)
-
-    elif scene_id == "kost_bed_phone":
-        # Rumpled blanket pulled up to chest level in foreground
-        _poly(img, [(0, 1220), (W, 1185), (W, H), (0, H)], (78, 62, 86), outline=6)
-        cv2.line(img, (120, 1290), (880, 1265), (56, 44, 64), 5, cv2.LINE_AA)
+def _draw_foreground_props(img: np.ndarray, scene_id: str, t: float) -> None:
+    if scene_id == "warung_kopi_malam":
+        # Wooden warung counter table in foreground with steaming kopi cups & gorengan plate!
+        _poly(img, [(0, 1230), (W, 1230), (W, 1600), (0, 1600)], (64, 78, 102), outline=6)
+        _poly(img, [(0, 1230), (W, 1230), (W, 1280), (0, 1280)], (82, 102, 128), outline=5)
+        # 2 steaming glass kopi cups
+        for kx in (235, 595):
+            _poly(img, [(kx - 34, 1140), (kx + 34, 1140), (kx + 28, 1255), (kx - 28, 1255)], (190, 200, 210), outline=4)
+            _poly(img, [(kx - 28, 1180), (kx + 28, 1180), (kx + 24, 1250), (kx - 24, 1250)], (36, 44, 62), outline=0)
+            for s in range(2):
+                sy = 1125 - int(((t * 36 + s * 22) % 52))
+                cv2.circle(img, (kx - 8 + s * 16 + int(math.sin(t * 4 + s) * 6), sy), 9, (225, 225, 230), 2, cv2.LINE_AA)
+        # Plate of warm fried gorengan in center!
+        _ellipse(img, (425, 1248), (92, 24), 0, (230, 232, 238), outline=4)
+        for gx, gy in [(385, 1232), (425, 1222), (462, 1234), (412, 1240)]:
+            _ellipse(img, (gx, gy), (30, 18), 10, (58, 138, 212), outline=4)
 
 
 # =============================================================================
-# ARTICULATED 2D CHARACTER RIGS WITH REAL WORLD ACTIONS & PROPS
+# 4-CHARACTER VILLAGE ENSEMBLE RIGS (PAK SLAMET, KANG UJANG, BU YANTI, PAK RT)
 # =============================================================================
 
-def _draw_broomstick(img: np.ndarray, hand_pt: tuple[float, float], angle_deg: float, scale: float) -> None:
-    """Draw iconic Indonesian sapu ijuk (broomstick) held by Bimo!"""
-    p_bot = _rot(hand_pt[0], hand_pt[1], 190 * scale, angle_deg + 180)
-    p_top = _rot(hand_pt[0], hand_pt[1], 290 * scale, angle_deg)
-    _capsule_limb(img, p_bot, p_top, int(18 * scale), (96, 132, 175), outline=4)
-    # Bristle fan at top
-    b1 = _rot(p_top[0], p_top[1], 95 * scale, angle_deg - 28)
-    b2 = _rot(p_top[0], p_top[1], 105 * scale, angle_deg)
-    b3 = _rot(p_top[0], p_top[1], 95 * scale, angle_deg + 28)
-    _poly(img, [p_top, b1, b2, b3], (52, 46, 44), outline=5)
+CHARACTER_PROFILES = {
+    "pak_slamet": {
+        "skin": (100, 142, 204),
+        "shirt": (138, 174, 200),
+        "shirt_shadow": (106, 142, 168),
+        "pants": (48, 42, 38),
+        "hat": "peci",
+        "sarung_shoulder": True,
+        "mustache": True,
+        "glasses": False,
+        "height_scale": 1.0,
+    },
+    "kang_ujang": {
+        "skin": (110, 152, 212),
+        "shirt": (62, 124, 72),      # Green village t-shirt
+        "shirt_shadow": (42, 92, 52),
+        "pants": (58, 48, 86),       # Woven plaid sarung lower
+        "hat": "caping_or_peci",
+        "sarung_shoulder": False,
+        "mustache": False,
+        "glasses": False,
+        "height_scale": 0.96,
+    },
+    "bu_yanti": {
+        "skin": (118, 160, 220),
+        "shirt": (92, 68, 138),      # Warm plum batik blouse
+        "shirt_shadow": (68, 46, 108),
+        "pants": (56, 44, 52),
+        "hat": "jilbab",
+        "sarung_shoulder": False,
+        "mustache": False,
+        "glasses": False,
+        "height_scale": 0.92,
+    },
+    "pak_rt": {
+        "skin": (105, 146, 206),
+        "shirt": (84, 114, 132),     # Khaki/safari Pak RT shirt
+        "shirt_shadow": (62, 86, 104),
+        "pants": (42, 46, 52),
+        "hat": "side_part_hair",
+        "sarung_shoulder": False,
+        "mustache": True,
+        "glasses": True,
+        "height_scale": 0.98,
+    },
+    "bimo": {
+        "skin": (114, 156, 218),
+        "shirt": (88, 80, 46),
+        "shirt_shadow": (62, 56, 32),
+        "pants": (48, 38, 36),
+        "hat": "spiky_hair",
+        "sarung_shoulder": False,
+        "mustache": False,
+        "glasses": False,
+        "height_scale": 1.0,
+    },
+}
 
 
-def _draw_character_rig(
+def _draw_character(
     img: np.ndarray,
-    protagonist_id: str,
+    char_id: str,
     action: str,
     phase: str,
     t: float,
@@ -412,275 +470,235 @@ def _draw_character_rig(
     cx: float,
     cy: float,
     scale: float = 1.0,
+    facing: int = 1,
+    is_speaking: bool = True,
 ) -> None:
-    is_slamet = protagonist_id == "pak_slamet"
-    skin = (100, 142, 204) if is_slamet else (114, 156, 218)
-    shirt = (138, 174, 200) if is_slamet else (88, 80, 46)
-    shirt_shadow = (106, 142, 168) if is_slamet else (62, 56, 32)
+    prof = CHARACTER_PROFILES.get(char_id, CHARACTER_PROFILES["pak_slamet"])
+    sc = scale * float(prof["height_scale"])
+    skin = prof["skin"]
+    shirt = prof["shirt"]
+    shirt_shadow = prof["shirt_shadow"]
 
-    panic_speed = 9.0 if action in ("tremble_sweat", "recoil_terrified", "yank_curtain", "hold_broom_ready") else 3.2
-    breath_y = math.sin(t * panic_speed) * (9.0 if phase == "horror" else 5.0) * scale
-    walk_bob = abs(math.sin(t * 7.8)) * 20.0 * scale if action == "walk_across_room" else 0.0
-    recoil_x = -50.0 * min(1.0, local_t * 3.0) * scale if action == "recoil_terrified" else 0.0
-    tremble_x = math.sin(t * 46.0) * 6.0 * scale if action in ("tremble_sweat", "recoil_terrified") else 0.0
-    droop_y = 22.0 * min(1.0, local_t * 2.2) * scale if action in ("deadpan_facepalm", "drop_broom_deadpan") else 0.0
+    walking = action in ("walk_village_path", "walk_across_room")
+    panic = action in ("tremble_sweat", "recoil_terrified", "point_scared") and phase == "horror"
+    breath_y = math.sin(t * (8.5 if panic else 3.2) + cx * 0.01) * (8.0 if phase == "horror" else 4.5) * sc
+    walk_bob = abs(math.sin(t * 7.6 + cx * 0.02)) * 18.0 * sc if walking else 0.0
+    tremble_x = math.sin(t * 44.0 + cx) * (6.0 if char_id == "kang_ujang" else 4.0) * sc if panic else 0.0
+    droop_y = 20.0 * min(1.0, local_t * 2.2) * sc if action in ("deadpan_facepalm", "drop_broom_deadpan") else 0.0
 
-    bx = cx + recoil_x + tremble_x
+    bx = cx + tremble_x
     by = cy + breath_y - walk_bob + droop_y
 
-    # --- LEGS (hidden naturally when seated at desk or in bed) ---
-    if action not in ("typing_laptop", "freeze_at_desk", "scroll_phone_bed"):
-        hip_y = by + 235 * scale
-        leg_swing = math.sin(t * 7.8) * 38 * scale if action == "walk_across_room" else 0.0
-        _capsule_limb(img, (bx - 52 * scale, hip_y), (bx - 58 * scale + leg_swing, hip_y + 270 * scale), int(58 * scale), (56, 46, 42))
-        _capsule_limb(img, (bx + 52 * scale, hip_y), (bx + 58 * scale - leg_swing, hip_y + 270 * scale), int(58 * scale), (48, 38, 36))
+    # --- LEGS ---
+    if action != "chat_warung_kopi":
+        hip_y = by + 225 * sc
+        leg_sw = math.sin(t * 7.6 + cx * 0.02) * 36 * sc if walking else 0.0
+        _capsule_limb(img, (bx - 48 * sc, hip_y), (bx - 54 * sc + leg_sw, hip_y + 255 * sc), int(54 * sc), prof["pants"])
+        _capsule_limb(img, (bx + 48 * sc, hip_y), (bx + 54 * sc - leg_sw, hip_y + 255 * sc), int(54 * sc), prof["pants"])
 
     # --- TORSO ---
     _poly(img, [
-        (bx - 128 * scale, by - 45 * scale), (bx + 128 * scale, by - 45 * scale),
-        (bx + 146 * scale, by + 255 * scale), (bx - 146 * scale, by + 255 * scale),
-    ], shirt, outline=max(3, int(6 * scale)))
+        (bx - 122 * sc, by - 42 * sc), (bx + 122 * sc, by - 42 * sc),
+        (bx + 138 * sc, by + 245 * sc), (bx - 138 * sc, by + 245 * sc),
+    ], shirt, outline=max(3, int(5 * sc)))
     _poly(img, [
-        (bx + 42 * scale, by - 42 * scale), (bx + 126 * scale, by - 42 * scale),
-        (bx + 142 * scale, by + 252 * scale), (bx + 55 * scale, by + 252 * scale),
+        (bx + 40 * sc, by - 40 * sc), (bx + 120 * sc, by - 40 * sc),
+        (bx + 134 * sc, by + 242 * sc), (bx + 52 * sc, by + 242 * sc),
     ], shirt_shadow, outline=0)
 
-    if is_slamet:
+    if prof["sarung_shoulder"]:
         _poly(img, [
-            (bx - 122 * scale, by - 50 * scale), (bx - 42 * scale, by - 48 * scale),
-            (bx + 92 * scale, by + 252 * scale), (bx + 18 * scale, by + 252 * scale),
-        ], (46, 56, 138), outline=max(3, int(5 * scale)))
-        for by_btn in (15, 75, 135):
-            cv2.circle(img, (int(bx), int(by + by_btn * scale)), max(3, int(6 * scale)), INK, -1)
-    else:
-        _ellipse(img, (bx, by - 42 * scale), (96 * scale, 34 * scale), 0, shirt_shadow, outline=max(3, int(5 * scale)))
-        sw = math.sin(t * 5.0) * 6 * scale
-        cv2.line(img, (int(bx - 32 * scale), int(by - 20 * scale)), (int(bx - 36 * scale + sw), int(by + 115 * scale)), (242, 242, 246), max(3, int(8 * scale)), cv2.LINE_AA)
-        cv2.line(img, (int(bx + 32 * scale), int(by - 20 * scale)), (int(bx + 36 * scale + sw), int(by + 115 * scale)), (242, 242, 246), max(3, int(8 * scale)), cv2.LINE_AA)
-        _poly(img, [(bx - 92 * scale, by + 135 * scale), (bx + 92 * scale, by + 135 * scale), (bx + 108 * scale, by + 225 * scale), (bx - 108 * scale, by + 225 * scale)], shirt_shadow, outline=max(3, int(4 * scale)))
+            (bx - 118 * sc, by - 48 * sc), (bx - 40 * sc, by - 45 * sc),
+            (bx + 88 * sc, by + 242 * sc), (bx + 16 * sc, by + 242 * sc),
+        ], (46, 56, 138), outline=max(3, int(5 * sc)))
 
-    # --- ARTICULATED ARMS & HANDS PER REAL-WORLD ACTIVITY ---
-    l_sh = (bx - 126 * scale, by - 12 * scale)
-    r_sh = (bx + 126 * scale, by - 12 * scale)
-    arm_w = max(16, int(44 * scale))
+    # --- ARMS & PROPS ---
+    l_sh = (bx - 120 * sc, by - 10 * sc)
+    r_sh = (bx + 120 * sc, by - 10 * sc)
+    arm_w = max(14, int(40 * sc))
 
-    if action == "typing_laptop":
-        # Hands actively typing up & down on keyboard!
-        tap_l = math.sin(t * 22.0) * 14 * scale
-        tap_r = math.cos(t * 22.0) * 14 * scale
-        l_elb = (bx - 165 * scale, by + 105 * scale)
-        l_hand = (bx - 70 * scale, by + 175 * scale + tap_l)
-        r_elb = (bx + 165 * scale, by + 105 * scale)
-        r_hand = (bx + 70 * scale, by + 175 * scale + tap_r)
-    elif action == "freeze_at_desk":
-        # Hands frozen stiff hovering over keyboard!
-        l_elb = (bx - 160 * scale, by + 95 * scale)
-        l_hand = (bx - 75 * scale, by + 135 * scale)
-        r_elb = (bx + 160 * scale, by + 95 * scale)
-        r_hand = (bx + 75 * scale, by + 135 * scale)
-    elif action == "scroll_phone_bed":
-        # Holding glowing smartphone in front of chest!
-        l_elb = (bx - 145 * scale, by + 95 * scale)
-        l_hand = (bx - 24 * scale, by + 115 * scale)
-        r_elb = (bx + 145 * scale, by + 95 * scale)
-        r_hand = (bx + 36 * scale, by + 115 * scale + math.sin(t * 5.0) * 8 * scale)
-    elif action == "peek_open_door":
-        # Right hand gripping door edge, body leaning into corridor!
-        l_elb = _rot(l_sh[0], l_sh[1], 125 * scale, 120)
-        l_hand = _rot(l_elb[0], l_elb[1], 105 * scale, 85)
-        r_elb = (bx + 150 * scale, by + 25 * scale)
-        r_hand = (bx + 205 * scale, by - 15 * scale)
-    elif action in ("walk_across_room", "hold_broom_ready"):
-        # Carrying sapu ijuk raised ready like a weapon!
-        bob = math.sin(t * 7.8) * 12 * scale if action == "walk_across_room" else math.sin(t * 20) * 4 * scale
-        l_elb = (bx - 120 * scale, by + 85 * scale)
-        l_hand = (bx + 25 * scale, by + 65 * scale + bob)
-        r_elb = (bx + 155 * scale, by + 45 * scale)
-        r_hand = (bx + 115 * scale, by - 25 * scale + bob)
-    elif action == "shine_flashlight":
-        l_elb = _rot(l_sh[0], l_sh[1], 125 * scale, 122)
-        l_hand = _rot(l_elb[0], l_elb[1], 110 * scale, 55)
-        sweep = math.sin(t * 2.4) * 22
-        r_elb = _rot(r_sh[0], r_sh[1], 125 * scale, 28 + sweep * 0.5)
-        r_hand = _rot(r_elb[0], r_elb[1], 125 * scale, -18 + sweep)
-    elif action in ("reach_curtain", "yank_curtain"):
-        pull = min(1.0, local_t * 2.4) if action == "yank_curtain" else min(1.0, local_t * 1.1)
-        l_elb = _rot(l_sh[0], l_sh[1], 120 * scale, 125)
-        l_hand = _rot(l_elb[0], l_elb[1], 105 * scale, 70)
-        r_elb = _rot(r_sh[0], r_sh[1], 130 * scale, 15 - pull * 45)
-        r_hand = _rot(r_elb[0], r_elb[1], 130 * scale, -25 - pull * 65)
-    elif action == "recoil_terrified":
-        l_elb = _rot(l_sh[0], l_sh[1], 125 * scale, -155 + math.sin(t * 30) * 6)
-        l_hand = _rot(l_elb[0], l_elb[1], 115 * scale, -110)
-        r_elb = _rot(r_sh[0], r_sh[1], 125 * scale, -25 + math.sin(t * 30) * 6)
-        r_hand = _rot(r_elb[0], r_elb[1], 115 * scale, -70)
+    if action == "chat_warung_kopi":
+        gest = math.sin(t * 5.2 + cx * 0.01) * 26 * sc if is_speaking else 0.0
+        l_elb = (bx - 145 * sc, by + 95 * sc)
+        l_hand = (bx - 75 * sc, by + 135 * sc - gest * 0.5)
+        r_elb = (bx + 145 * sc, by + 90 * sc)
+        r_hand = (bx + 80 * sc, by + 115 * sc - gest)
+    elif action == "shine_flashlight" and char_id == "pak_slamet":
+        l_elb = _rot(l_sh[0], l_sh[1], 118 * sc, 120)
+        l_hand = _rot(l_elb[0], l_elb[1], 105 * sc, 62)
+        sweep = math.sin(t * 2.5) * 24
+        r_elb = _rot(r_sh[0], r_sh[1], 118 * sc, 25 + sweep * 0.5)
+        r_hand = _rot(r_elb[0], r_elb[1], 118 * sc, -18 + sweep)
+    elif action == "point_scared":
+        l_elb = _rot(l_sh[0], l_sh[1], 115 * sc, 138)
+        l_hand = _rot(l_elb[0], l_elb[1], 102 * sc, -25)
+        r_elb = (bx + 160 * sc * facing, by - 12 * sc)
+        r_hand = (bx + 255 * sc * facing, by - 55 * sc + math.sin(t * 25) * 8 * sc)
     elif action in ("deadpan_facepalm", "drop_broom_deadpan"):
-        raise_p = min(1.0, local_t * 2.5)
-        l_elb = _rot(l_sh[0], l_sh[1], 125 * scale, 118)
-        l_hand = _rot(l_elb[0], l_elb[1], 115 * scale, 92)
-        r_elb = (bx + 150 * scale, by + (60 - 90 * raise_p) * scale)
-        r_hand = (bx + (115 - 125 * raise_p) * scale, by + (140 - 335 * raise_p) * scale)
-    else:  # tremble_sweat
-        jit = math.sin(t * 36.0) * 8
-        l_elb = _rot(l_sh[0], l_sh[1], 120 * scale, 138 + jit)
-        l_hand = _rot(l_elb[0], l_elb[1], 110 * scale, -35 + jit)
-        r_elb = _rot(r_sh[0], r_sh[1], 120 * scale, 42 - jit)
-        r_hand = _rot(r_elb[0], r_elb[1], 110 * scale, -145 - jit)
-
-    # Draw held props BEHIND hands when appropriate
-    if action in ("walk_across_room", "hold_broom_ready"):
-        _draw_broomstick(img, r_hand, -62 + math.sin(t * 6) * 4, scale)
-    elif action == "drop_broom_deadpan":
-        # Broom slowly lowering in left hand as Bimo gives up!
-        drop_ang = -60 + min(1.0, local_t * 1.8) * 140
-        _draw_broomstick(img, l_hand, drop_ang, scale)
+        raise_p = min(1.0, local_t * 2.6)
+        l_elb = _rot(l_sh[0], l_sh[1], 118 * sc, 118)
+        l_hand = _rot(l_elb[0], l_elb[1], 108 * sc, 92)
+        r_elb = (bx + 142 * sc, by + (55 - 86 * raise_p) * sc)
+        r_hand = (bx + (110 - 120 * raise_p) * sc, by + (130 - 320 * raise_p) * sc)
+    elif walking:
+        sw = math.sin(t * 7.6 + cx * 0.02) * 26
+        l_elb = _rot(l_sh[0], l_sh[1], 118 * sc, 110 + sw)
+        l_hand = _rot(l_elb[0], l_elb[1], 105 * sc, 92 + sw)
+        r_elb = _rot(r_sh[0], r_sh[1], 118 * sc, 52 - sw * 0.6)
+        r_hand = _rot(r_elb[0], r_elb[1], 112 * sc, 12 if char_id == "pak_slamet" else 75 - sw * 0.6)
+    else:  # tremble_sweat / recoil_terrified
+        jit = math.sin(t * 34.0 + cx) * 9
+        l_elb = _rot(l_sh[0], l_sh[1], 115 * sc, 140 + jit)
+        l_hand = _rot(l_elb[0], l_elb[1], 102 * sc, -38 + jit)
+        r_elb = _rot(r_sh[0], r_sh[1], 115 * sc, 40 - jit)
+        r_hand = _rot(r_elb[0], r_elb[1], 102 * sc, -142 - jit)
 
     _capsule_limb(img, l_sh, l_elb, arm_w, shirt)
-    _capsule_limb(img, l_elb, l_hand, int(arm_w * 0.9), shirt)
-    _circle(img, l_hand, 30 * scale, skin, outline=max(3, int(5 * scale)))
+    _capsule_limb(img, l_elb, l_hand, int(arm_w * 0.88), shirt)
+    _circle(img, l_hand, 27 * sc, skin, outline=max(3, int(4 * sc)))
 
     if action not in ("deadpan_facepalm", "drop_broom_deadpan"):
         _capsule_limb(img, r_sh, r_elb, arm_w, shirt)
-        _capsule_limb(img, r_elb, r_hand, int(arm_w * 0.9), shirt)
-        _circle(img, r_hand, 30 * scale, skin, outline=max(3, int(5 * scale)))
-        if action == "scroll_phone_bed":
-            # Glowing blue smartphone illuminating Bimo's face!
-            px, py = int(bx + 6 * scale), int(by + 78 * scale)
-            _poly(img, [(px - 32 * scale, py - 52 * scale), (px + 32 * scale, py - 52 * scale), (px + 32 * scale, py + 52 * scale), (px - 32 * scale, py + 52 * scale)], (220, 240, 255), outline=5)
-            glow = img.copy()
-            cv2.circle(glow, (px, py - 140), int(210 * scale), (200, 170, 120), -1)
-            cv2.addWeighted(glow, 0.14, img, 0.86, 0, img)
-        elif action == "shine_flashlight":
+        _capsule_limb(img, r_elb, r_hand, int(arm_w * 0.88), shirt)
+        _circle(img, r_hand, 27 * sc, skin, outline=max(3, int(4 * sc)))
+        # Pak Slamet's iconic volumetric flashlight beam!
+        if char_id == "pak_slamet" and phase == "horror" and action in ("shine_flashlight", "walk_village_path", "point_scared"):
             fx, fy = r_hand
             aim = math.degrees(math.atan2(r_hand[1] - r_elb[1], r_hand[0] - r_elb[0]))
-            tip = _rot(fx, fy, 68 * scale, aim)
+            tip = _rot(fx, fy, 62 * sc, aim)
             cone = img.copy()
-            _poly(cone, [tip, _rot(tip[0], tip[1], 680 * scale, aim - 22), _rot(tip[0], tip[1], 680 * scale, aim + 22)], (165, 225, 250), outline=0)
+            _poly(cone, [tip, _rot(tip[0], tip[1], 680 * sc, aim - 22), _rot(tip[0], tip[1], 680 * sc, aim + 22)], (160, 225, 250), outline=0)
             cv2.addWeighted(cone, 0.28, img, 0.72, 0, img)
-            _capsule_limb(img, (fx, fy), tip, int(24 * scale), (135, 138, 145), outline=4)
+            _capsule_limb(img, (fx, fy), tip, int(22 * sc), (138, 142, 150), outline=4)
+        # Kang Ujang carries a bamboo kentongan stick!
+        if char_id == "kang_ujang" and action in ("walk_village_path", "tremble_sweat"):
+            kx, ky = l_hand
+            _capsule_limb(img, (kx, ky - 55 * sc), (kx, ky + 85 * sc), int(24 * sc), (76, 128, 108), outline=4)
 
-    # --- NECK & HEAD ---
-    head_nod = math.sin(t * 4.5) * 6 * scale + mouth_open * 6 * scale
-    head_turn = (
-        18 * scale if action in ("freeze_at_desk", "peek_open_door")
-        else (math.sin(t * 2.5) * 14 * scale if action == "tremble_sweat" else 0.0)
-    )
-    hx = bx + head_turn
-    hy = by - 188 * scale + head_nod
+    # --- HEAD ---
+    head_nod = math.sin(t * 4.5 + cx * 0.01) * 5 * sc + (mouth_open * 5 * sc if is_speaking else 0.0)
+    hx = bx
+    hy = by - 178 * sc + head_nod
 
-    _capsule_limb(img, (bx, by - 45 * scale), (hx, hy + 110 * scale), int(46 * scale), skin, outline=max(3, int(5 * scale)))
-    _circle(img, (hx - 146 * scale, hy + 8 * scale), 32 * scale, skin, outline=max(3, int(5 * scale)))
-    _circle(img, (hx + 146 * scale, hy + 8 * scale), 32 * scale, skin, outline=max(3, int(5 * scale)))
-    _ellipse(img, (hx, hy), (152 * scale, 162 * scale), 0, skin, outline=max(3, int(6 * scale)))
+    _capsule_limb(img, (bx, by - 42 * sc), (hx, hy + 104 * sc), int(42 * sc), skin, outline=max(3, int(4 * sc)))
+    if prof["hat"] == "jilbab":
+        # Bu Yanti's warm maroon Indonesian headscarf framing her face!
+        _ellipse(img, (hx, hy + 28 * sc), (168 * sc, 185 * sc), 0, (66, 46, 124), outline=max(3, int(5 * sc)))
+    else:
+        _circle(img, (hx - 138 * sc, hy + 8 * sc), 29 * sc, skin, outline=max(3, int(4 * sc)))
+        _circle(img, (hx + 138 * sc, hy + 8 * sc), 29 * sc, skin, outline=max(3, int(4 * sc)))
 
-    # --- HAIR / PECI ---
-    if is_slamet:
-        pop = -22 * scale if action == "recoil_terrified" else 0.0
+    _ellipse(img, (hx, hy), (144 * sc, 152 * sc), 0, skin, outline=max(3, int(5 * sc)))
+
+    # --- HEADWEAR / HAIR ---
+    if prof["hat"] == "peci":
+        pop = -20 * sc if action == "recoil_terrified" else 0.0
         _poly(img, [
-            (hx - 132 * scale, hy - 78 * scale + pop), (hx - 118 * scale, hy - 210 * scale + pop),
-            (hx + 118 * scale, hy - 210 * scale + pop), (hx + 132 * scale, hy - 78 * scale + pop),
-        ], (28, 26, 34), outline=max(3, int(6 * scale)))
+            (hx - 126 * sc, hy - 74 * sc + pop), (hx - 112 * sc, hy - 198 * sc + pop),
+            (hx + 112 * sc, hy - 198 * sc + pop), (hx + 126 * sc, hy - 74 * sc + pop),
+        ], (28, 26, 34), outline=max(3, int(5 * sc)))
+    elif prof["hat"] == "caping_or_peci":
+        # Kang Ujang's iconic tilted village caping / woven hat!
+        _poly(img, [(hx - 190 * sc, hy - 65 * sc), (hx, hy - 210 * sc), (hx + 190 * sc, hy - 65 * sc)], (102, 148, 178), outline=max(3, int(5 * sc)))
+    elif prof["hat"] == "jilbab":
+        _poly(img, [(hx - 146 * sc, hy - 48 * sc), (hx, hy - 165 * sc), (hx + 146 * sc, hy - 48 * sc), (hx + 115 * sc, hy - 86 * sc), (hx - 115 * sc, hy - 86 * sc)], (66, 46, 124), outline=max(3, int(4 * sc)))
+    elif prof["hat"] == "side_part_hair":
+        _ellipse(img, (hx, hy - 108 * sc), (138 * sc, 64 * sc), 0, (36, 34, 40), outline=max(3, int(5 * sc)))
     else:
         _poly(img, [
-            (hx - 152 * scale, hy - 35 * scale), (hx - 165 * scale, hy - 115 * scale),
-            (hx - 108 * scale, hy - 165 * scale), (hx - 60 * scale, hy - 218 * scale),
-            (hx - 12 * scale, hy - 180 * scale), (hx + 45 * scale, hy - 222 * scale),
-            (hx + 88 * scale, hy - 172 * scale), (hx + 158 * scale, hy - 128 * scale),
-            (hx + 152 * scale, hy - 35 * scale), (hx + 110 * scale, hy - 82 * scale),
-            (hx + 30 * scale, hy - 112 * scale), (hx - 48 * scale, hy - 90 * scale),
-            (hx - 115 * scale, hy - 76 * scale),
-        ], (26, 24, 30), outline=max(3, int(6 * scale)))
+            (hx - 144 * sc, hy - 35 * sc), (hx - 155 * sc, hy - 110 * sc),
+            (hx - 55 * sc, hy - 208 * sc), (hx + 45 * sc, hy - 210 * sc),
+            (hx + 148 * sc, hy - 120 * sc), (hx + 144 * sc, hy - 35 * sc),
+            (hx + 30 * sc, hy - 105 * sc), (hx - 48 * sc, hy - 88 * sc),
+        ], (26, 24, 30), outline=max(3, int(5 * sc)))
 
-    # --- EYES (LOOKING AT LAPTOP / PHONE / WINDOW / CAT!) ---
-    blink = (t % 3.0) > 2.86 and action not in ("recoil_terrified", "freeze_at_desk")
-    pupil_dx = 15 * scale if action in ("freeze_at_desk", "peek_open_door", "reach_curtain", "drop_broom_deadpan") else (0.0 if action == "typing_laptop" else math.sin(t * 2.5) * 9 * scale)
-    pupil_dy = 12 * scale if action in ("typing_laptop", "scroll_phone_bed") else 0.0
-    pupil_r = 10 * scale if action in ("recoil_terrified", "tremble_sweat", "freeze_at_desk") else 17 * scale
+    # --- EYES, GLASSES, EYEBROWS ---
+    blink = ((t + cx * 0.004) % 3.1) > 2.96 and not panic
+    pupil_dx = 12 * sc * facing if action in ("point_scared", "shine_flashlight", "chat_warung_kopi") else math.sin(t * 2.4 + cx) * 8 * sc
+    pupil_r = 9 * sc if panic else 16 * sc
 
-    for side, ex in [(-1, hx - 56 * scale), (1, hx + 56 * scale)]:
-        ey = hy - 12 * scale
+    for side, ex in [(-1, hx - 52 * sc), (1, hx + 52 * sc)]:
+        ey = hy - 12 * sc
         if blink:
-            cv2.line(img, (int(ex - 30 * scale), int(ey)), (int(ex + 30 * scale), int(ey)), INK, max(3, int(6 * scale)), cv2.LINE_AA)
+            cv2.line(img, (int(ex - 28 * sc), int(ey)), (int(ex + 28 * sc), int(ey)), INK, max(3, int(5 * sc)), cv2.LINE_AA)
         else:
-            _ellipse(img, (ex, ey), (36 * scale, 42 * scale), 0, (246, 246, 250), outline=max(3, int(5 * scale)))
-            _circle(img, (ex + pupil_dx, ey + pupil_dy), pupil_r, INK, outline=0)
-            cv2.circle(img, (int(ex + pupil_dx - 5 * scale), int(ey + pupil_dy - 5 * scale)), max(2, int(5 * scale)), (255, 255, 255), -1, cv2.LINE_AA)
-            if action in ("deadpan_facepalm", "drop_broom_deadpan") or phase == "comedy":
-                _poly(img, [(ex - 38 * scale, ey - 45 * scale), (ex + 38 * scale, ey - 45 * scale), (ex + 38 * scale, ey - 2 * scale), (ex - 38 * scale, ey - 2 * scale)], skin, outline=max(2, int(4 * scale)))
+            _ellipse(img, (ex, ey), (34 * sc, 40 * sc), 0, (246, 246, 250), outline=max(3, int(4 * sc)))
+            _circle(img, (ex + pupil_dx, ey + 2 * sc), pupil_r, INK, outline=0)
+            cv2.circle(img, (int(ex + pupil_dx - 4 * sc), int(ey - 4 * sc)), max(2, int(4 * sc)), (255, 255, 255), -1, cv2.LINE_AA)
+            if phase == "comedy":
+                _poly(img, [(ex - 36 * sc, ey - 42 * sc), (ex + 36 * sc, ey - 42 * sc), (ex + 36 * sc, ey - 2 * sc), (ex - 36 * sc, ey - 2 * sc)], skin, outline=max(2, int(4 * sc)))
 
-        brow_y = ey - 56 * scale
-        if action in ("deadpan_facepalm", "drop_broom_deadpan") or phase == "comedy":
-            cv2.line(img, (int(ex - 34 * scale), int(brow_y + 12 * scale)), (int(ex + 34 * scale), int(brow_y + 12 * scale)), INK, max(4, int(9 * scale)), cv2.LINE_AA)
-        elif action == "typing_laptop":
-            cv2.line(img, (int(ex - 28 * scale), int(brow_y + 4 * scale)), (int(ex + 28 * scale), int(brow_y + 4 * scale)), INK, max(4, int(8 * scale)), cv2.LINE_AA)
+        if prof["glasses"]:
+            cv2.rectangle(img, (int(ex - 42 * sc), int(ey - 32 * sc)), (int(ex + 42 * sc), int(ey + 32 * sc)), INK, max(3, int(5 * sc)))
+        brow_y = ey - 52 * sc
+        if phase == "comedy":
+            cv2.line(img, (int(ex - 30 * sc), int(brow_y + 10 * sc)), (int(ex + 30 * sc), int(brow_y + 10 * sc)), INK, max(3, int(8 * sc)), cv2.LINE_AA)
         else:
-            cv2.line(img, (int(ex - 32 * scale), int(brow_y + side * 12 * scale)), (int(ex + 32 * scale), int(brow_y - side * 14 * scale)), INK, max(4, int(9 * scale)), cv2.LINE_AA)
+            cv2.line(img, (int(ex - 28 * sc), int(brow_y + side * 10 * sc)), (int(ex + 28 * sc), int(brow_y - side * 12 * sc)), INK, max(3, int(8 * sc)), cv2.LINE_AA)
 
-    cv2.line(img, (int(hx), int(hy + 12 * scale)), (int(hx + 10 * scale), int(hy + 38 * scale)), INK, max(3, int(5 * scale)), cv2.LINE_AA)
-    cv2.line(img, (int(hx + 10 * scale), int(hy + 38 * scale)), (int(hx - 4 * scale), int(hy + 44 * scale)), INK, max(3, int(5 * scale)), cv2.LINE_AA)
+    if prof["glasses"]:
+        cv2.line(img, (int(hx - 10 * sc), int(hy - 12 * sc)), (int(hx + 10 * sc), int(hy - 12 * sc)), INK, max(3, int(5 * sc)))
 
-    if is_slamet:
-        _poly(img, [(hx - 48 * scale, hy + 68 * scale), (hx - 15 * scale, hy + 52 * scale), (hx + 15 * scale, hy + 52 * scale), (hx + 48 * scale, hy + 68 * scale), (hx + 34 * scale, hy + 76 * scale), (hx - 34 * scale, hy + 76 * scale)], (48, 46, 52), outline=3)
+    # Nose & Mustache
+    cv2.line(img, (int(hx), int(hy + 12 * sc)), (int(hx + 9 * sc), int(hy + 36 * sc)), INK, max(3, int(4 * sc)), cv2.LINE_AA)
+    if prof["mustache"]:
+        _poly(img, [(hx - 44 * sc, hy + 64 * sc), (hx - 14 * sc, hy + 50 * sc), (hx + 14 * sc, hy + 50 * sc), (hx + 44 * sc, hy + 64 * sc), (hx + 30 * sc, hy + 72 * sc), (hx - 30 * sc, hy + 72 * sc)], (46, 44, 50), outline=3)
 
-    # --- AUDIO-DRIVEN LIP-SYNC MOUTH ---
-    my = hy + (96 if is_slamet else 84) * scale
-    if action == "recoil_terrified":
-        _ellipse(img, (hx, my), (36 * scale, (36 + mouth_open * 24) * scale), 0, (42, 32, 115), outline=max(3, int(5 * scale)))
-    elif mouth_open > 0.14:
-        mh = (10 + mouth_open * 38) * scale
-        mw = (28 + mouth_open * 16) * scale
-        _ellipse(img, (hx, my), (mw, mh), 0, (46, 36, 118), outline=max(3, int(5 * scale)))
-        if mh > 18 * scale:
-            _ellipse(img, (hx, my + mh * 0.45), (mw * 0.65, mh * 0.38), 0, (112, 92, 195), outline=0)
-        _poly(img, [(hx - mw * 0.7, my - mh * 0.72), (hx + mw * 0.7, my - mh * 0.72), (hx + mw * 0.55, my - mh * 0.25), (hx - mw * 0.55, my - mh * 0.25)], (245, 245, 248), outline=0)
+    # --- AUDIO-SYNCED LIP-SYNC MOUTH ---
+    my = hy + (92 if prof["mustache"] else 80) * sc
+    if is_speaking and mouth_open > 0.14:
+        mh = (10 + mouth_open * 34) * sc
+        mw = (26 + mouth_open * 14) * sc
+        _ellipse(img, (hx, my), (mw, mh), 0, (46, 36, 118), outline=max(3, int(4 * sc)))
+        _poly(img, [(hx - mw * 0.68, my - mh * 0.7), (hx + mw * 0.68, my - mh * 0.7), (hx + mw * 0.52, my - mh * 0.25), (hx - mw * 0.52, my - mh * 0.25)], (245, 245, 248), outline=0)
     else:
-        if phase == "horror" and action != "typing_laptop":
-            cv2.ellipse(img, (int(hx), int(my + 12 * scale)), (int(28 * scale), int(12 * scale)), 0, 195, 345, INK, max(3, int(6 * scale)), cv2.LINE_AA)
+        if panic:
+            _ellipse(img, (hx, my), (22 * sc, 24 * sc), 0, (42, 32, 115), outline=max(3, int(4 * sc)))
+        elif phase == "comedy":
+            cv2.line(img, (int(hx - 28 * sc), int(my)), (int(hx + 28 * sc), int(my - 3 * sc)), INK, max(3, int(5 * sc)), cv2.LINE_AA)
         else:
-            cv2.line(img, (int(hx - 32 * scale), int(my)), (int(hx + 32 * scale), int(my - 4 * scale)), INK, max(3, int(6 * scale)), cv2.LINE_AA)
+            cv2.ellipse(img, (int(hx), int(my + 8 * sc)), (int(24 * sc), int(10 * sc)), 0, 195, 345, INK, max(3, int(5 * sc)), cv2.LINE_AA)
 
-    if phase == "horror" and action in ("tremble_sweat", "recoil_terrified", "freeze_at_desk", "reach_curtain", "hold_broom_ready"):
-        drop_y = hy - 75 * scale + ((t * 68) % 115) * scale
-        drop_x = hx + 112 * scale
-        _poly(img, [(drop_x, drop_y - 24 * scale), (drop_x + 14 * scale, drop_y + 8 * scale), (drop_x, drop_y + 20 * scale), (drop_x - 14 * scale, drop_y + 8 * scale)], (245, 215, 130), outline=3)
+    if panic:
+        drop_y = hy - 68 * sc + ((t * 68 + cx) % 105) * sc
+        _poly(img, [(hx + 104 * sc, drop_y - 20 * sc), (hx + 116 * sc, drop_y + 8 * sc), (hx + 104 * sc, drop_y + 18 * sc), (hx + 92 * sc, drop_y + 8 * sc)], (245, 215, 130), outline=3)
 
     if action in ("deadpan_facepalm", "drop_broom_deadpan"):
         _capsule_limb(img, r_sh, r_elb, arm_w, shirt)
-        _capsule_limb(img, r_elb, r_hand, int(arm_w * 0.9), shirt)
-        _ellipse(img, r_hand, (44 * scale, 54 * scale), -18, skin, outline=max(3, int(5 * scale)))
+        _capsule_limb(img, r_elb, r_hand, int(arm_w * 0.88), shirt)
+        _ellipse(img, r_hand, (40 * sc, 48 * sc), -18, skin, outline=max(3, int(4 * sc)))
 
 
 # =============================================================================
-# DYNAMIC CINEMATOGRAPHY & STREAMING RENDER
+# DYNAMIC CINEMATOGRAPHY & MULTI-CHARACTER STREAMING RENDER
 # =============================================================================
 
 def _apply_camera_framing(frame: np.ndarray, camera_angle: str, phase: str, t: float, progress: float, lightning: bool) -> np.ndarray:
     zoom = 1.02
-    tx, ty = 0.0, 0.0
-    rot_deg = 0.0
+    tx, ty, rot_deg = 0.0, 0.0, 0.0
 
     if camera_angle == "wide_establishing":
         zoom = 1.00 + 0.05 * progress
     elif camera_angle == "medium_shot":
-        zoom = 1.06 + 0.07 * progress
+        zoom = 1.06 + 0.06 * progress
     elif camera_angle == "closeup_face":
-        zoom = 1.38 + 0.12 * progress
-        ty = -110
+        zoom = 1.32 + 0.10 * progress
+        ty = -95
     elif camera_angle == "dutch_tilt_tension":
-        zoom = 1.15 + 0.10 * progress
-        rot_deg = -6.0 + math.sin(t * 2.5) * 1.5
+        zoom = 1.14 + 0.09 * progress
+        rot_deg = -5.5 + math.sin(t * 2.5) * 1.4
     elif camera_angle == "low_angle_dread":
-        zoom = 1.18 + 0.10 * progress
-        ty = 70
-    elif camera_angle == "over_the_shoulder":
         zoom = 1.16 + 0.08 * progress
-        tx = 45 * (progress - 0.5)
+        ty = 65
+    elif camera_angle == "over_the_shoulder":
+        zoom = 1.14 + 0.07 * progress
+        tx = 42 * (progress - 0.5)
     elif camera_angle == "reveal_snap_zoom":
-        zoom = 1.24 - 0.20 * min(1.0, progress * 3.5)
+        zoom = 1.22 - 0.18 * min(1.0, progress * 3.5)
 
     if phase == "horror":
-        tx += math.sin(t * 3.5) * 7.0
-        ty += math.cos(t * 4.1) * 6.0
+        tx += math.sin(t * 3.5) * 6.5
+        ty += math.cos(t * 4.1) * 5.5
 
     M = cv2.getRotationMatrix2D((W / 2.0, H / 2.0), rot_deg, zoom)
     M[0, 2] += tx
@@ -692,8 +710,8 @@ def _apply_camera_framing(frame: np.ndarray, camera_angle: str, phase: str, t: f
 
     if phase == "horror":
         yy, xx = np.ogrid[:H, :W]
-        dist = ((xx - W / 2.0) / (W * 0.64)) ** 2 + ((yy - H / 2.0) / (H * 0.64)) ** 2
-        mask = np.clip(1.0 - 0.55 * dist, 0.36, 1.0).astype(np.float32)
+        dist = ((xx - W / 2.0) / (W * 0.66)) ** 2 + ((yy - H / 2.0) / (H * 0.66)) ** 2
+        mask = np.clip(1.0 - 0.50 * dist, 0.40, 1.0).astype(np.float32)
         out = (out.astype(np.float32) * mask[:, :, None]).astype(np.uint8)
 
     return out
@@ -706,7 +724,7 @@ def render_animated_episode(
     ffmpeg_bin: str = "ffmpeg",
 ) -> dict[str, Any]:
     env = _load_audio_envelope(vo_full_path, fps=FPS)
-    protagonist_id = storyboard["protagonist_id"]
+    default_char = storyboard["protagonist_id"]
 
     out_raw_mp4.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
@@ -731,21 +749,20 @@ def render_animated_episode(
     distinct_scenes: set[str] = set()
 
     for idx, shot in enumerate(storyboard["shots"], start=1):
-        dur = max(2.2, float(shot.get("duration_sec", 4.5)))
-        n_frames = max(45, int(round(dur * FPS)))
-        scene_id = shot.get("scene_id", "kost_bedroom_dark")
-        action = shot.get("character_action", "typing_laptop")
+        # Exact frame count locked to aligned start/end timestamps so zero drift accumulates!
+        target_end_frame = int(round(float(shot["end_sec"]) * FPS))
+        n_frames = max(35, target_end_frame - global_frame)
+
+        scene_id = shot.get("scene_id", "warung_kopi_malam")
+        action = shot.get("character_action", "walk_village_path")
         camera = shot.get("camera_angle", "medium_shot")
         phase = shot.get("phase", "horror")
+        cast = shot.get("cast") or [default_char]
         has_shadow = bool(shot.get("has_shadow_entity", False))
         knock_ripple = bool(shot.get("knock_ripple", False))
         lightning = bool(shot.get("lightning_flash", False))
-        rain = float(shot.get("rain_intensity", 0.5))
-        char_visible = bool(shot.get("character_visible", True)) and scene_id not in (
-            "twist_cat_clothesline",
-            "kost_exterior_rain",
-            "kost_window_closeup",
-        )
+        rain = float(shot.get("rain_intensity", 0.15))
+        char_visible = bool(shot.get("character_visible", True))
         distinct_scenes.add(f"{scene_id}:{action}")
 
         for f in range(n_frames):
@@ -754,47 +771,64 @@ def render_animated_episode(
             t = global_frame / float(FPS)
             mouth = float(env[min(global_frame, len(env) - 1)])
 
-            curtain_open = 1.0 if phase == "comedy" else (min(1.0, progress * 2.5) if action == "yank_curtain" else 0.16)
+            curtain_open = 1.0 if phase == "comedy" else 0.18
             frame = _render_scene_background(scene_id, t, has_shadow, rain, curtain_open, knock_ripple)
 
-            if char_visible:
-                # Real spatial staging inside the room!
-                if scene_id == "kost_desk_studying":
-                    char_x, char_y, char_scale = W * 0.42, H * 0.57, 0.96
-                elif scene_id == "kost_bed_phone":
-                    char_x, char_y, char_scale = W * 0.38, H * 0.60, 0.98
-                elif scene_id == "kost_door_corridor":
-                    char_x, char_y, char_scale = W * (0.28 + 0.08 * min(1.0, progress * 2.0)), H * 0.56, 0.94
-                elif action == "walk_across_room":
-                    # Physically walks from left side of room across to right toward window!
-                    char_x, char_y, char_scale = W * (0.24 + 0.44 * progress), H * 0.56, 0.92
-                elif scene_id == "twist_bimo_cat_reaction":
-                    # Stands on left half interacting directly with the orange cat visible on right!
-                    char_x, char_y, char_scale = W * 0.29, H * 0.58, 0.88
-                else:
-                    char_x, char_y, char_scale = W * 0.48, H * 0.56, 0.96
+            if char_visible and cast:
+                # Stage 1, 2, or 3 characters harmoniously on screen!
+                if len(cast) == 1:
+                    slots = [(W * 0.46, H * 0.58, 0.92, 1)]
+                elif len(cast) == 2:
+                    if action == "walk_village_path":
+                        shift = (progress - 0.5) * 260
+                        slots = [
+                            (W * 0.34 + shift, H * 0.60, 0.82, 1),
+                            (W * 0.64 + shift, H * 0.59, 0.84, 1),
+                        ]
+                    else:
+                        slots = [
+                            (W * 0.32, H * 0.59, 0.82, 1),
+                            (W * 0.68, H * 0.59, 0.82, -1),
+                        ]
+                else:  # 3 characters ensemble!
+                    if scene_id == "twist_desa_reveal":
+                        # All 3 villagers on left/center-left reacting to the banner+goat on right!
+                        slots = [
+                            (W * 0.18, H * 0.61, 0.70, 1),
+                            (W * 0.39, H * 0.60, 0.72, 1),
+                            (W * 0.56, H * 0.63, 0.68, -1),
+                        ]
+                    else:
+                        slots = [
+                            (W * 0.22, H * 0.59, 0.74, 1),
+                            (W * 0.52, H * 0.57, 0.76, -1),
+                            (W * 0.80, H * 0.59, 0.74, -1),
+                        ]
 
-                _draw_character_rig(
-                    frame,
-                    protagonist_id=protagonist_id,
-                    action=action,
-                    phase=phase,
-                    t=t,
-                    local_t=local_t,
-                    mouth_open=mouth,
-                    cx=char_x,
-                    cy=char_y,
-                    scale=char_scale,
-                )
+                for c_idx, (cid, (cx, cy, csc, facing)) in enumerate(zip(cast, slots)):
+                    # Speaking lead switches naturally with scene context (Bu Yanti at warung, Pak Slamet leading!)
+                    is_lead = (c_idx == len(cast) - 1) if scene_id == "warung_kopi_malam" else (c_idx == 0)
+                    _draw_character(
+                        frame,
+                        char_id=cid,
+                        action=action,
+                        phase=phase,
+                        t=t,
+                        local_t=local_t,
+                        mouth_open=mouth,
+                        cx=cx,
+                        cy=cy,
+                        scale=csc,
+                        facing=facing,
+                        is_speaking=is_lead,
+                    )
 
-            # Draw foreground desk / laptop / noodles / bed blanket IN FRONT of character!
-            _draw_foreground_activity_props(frame, scene_id, t)
-
+            _draw_foreground_props(frame, scene_id, t)
             framed = _apply_camera_framing(frame, camera, phase, t, progress, lightning)
             proc.stdin.write(framed.tobytes())
             global_frame += 1
 
-        print(f"[rig_engine_2d] Rendered Shot {idx}/{total_shots} ({scene_id} | {action} | {camera})", flush=True)
+        print(f"[rig_engine_2d] Rendered Shot {idx}/{total_shots} ({scene_id} | cast={cast} | {action})", flush=True)
 
     proc.stdin.close()
     proc.wait()
@@ -802,7 +836,7 @@ def render_animated_episode(
         raise RuntimeError(f"FFmpeg encoding failed with code {proc.returncode}")
 
     return {
-        "engine": "rig_engine_2d_v5_30fps",
+        "engine": "rig_engine_2d_v6_multi_char_30fps",
         "total_shots": total_shots,
         "total_frames": global_frame,
         "distinct_compositions": len(distinct_scenes),

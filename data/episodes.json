@@ -6,7 +6,7 @@
     "location_theme": "Kamar kos lantai 3 tengah malam saat hujan gerimis",
     "horror_trope": "Suara ketukan pelan di kaca jendela lantai 3 padahal tidak ada balkon",
     "twist_premise": "Kucing oren tetangga nyangkut di jemuran sempak sambil menatap tajam",
-    "status": "failed",
+    "status": "done",
     "last_error": "QA Gate BLOCKED upload for ketukan-jendela-kos-lantai-tiga: ['Duration 127.9s outside required 55s-115s storytelling window']"
   },
   {
@@ -16,7 +16,8 @@
     "location_theme": "Jalan setapak kebun pisang desa berkabut jam 11 malam",
     "horror_trope": "Sosok putih tinggi melambai-lambai di balik pohon pisang dengan suara desisan",
     "twist_premise": "Spanduk caleg lama yang sobek ketiup angin nyangkut di bambu",
-    "status": "pending"
+    "status": "failed",
+    "last_error": "QA Gate BLOCKED upload for sosok-putih-di-kebun-pisang-malam-jumat: ['Vision QA failed captions_clean: Character designs are stable. Captions in frame three are cut off. Visual style transition marks the genre shift.']"
   },
   {
     "slug": "langkah-kaki-di-lorong-kantor-lembur",

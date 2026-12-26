@@ -1,4 +1,4 @@
-"""Story Director v5: Active, Living, Non-Poetic 75-95s Indonesian Horror-to-Comedy Storytelling."""
+"""Story Director v6: Multi-Character Living Indonesian Horror-to-Comedy Storytelling (Kota & Desa)."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ STATE_PATH = ROOT / "data" / "state.json"
 RECIPES_PATH = ROOT / "data" / "winning_recipes.json"
 
 ALLOWED_SCENES = [
+    # Kota scenes
     "kost_desk_studying",
     "kost_bedroom_dark",
     "kost_bed_phone",
@@ -23,11 +24,16 @@ ALLOWED_SCENES = [
     "kost_exterior_rain",
     "kost_window_closeup",
     "kost_curtain_reveal",
-    "village_porch_night",
-    "village_banana_grove",
-    "village_pos_ronda",
     "twist_cat_clothesline",
     "twist_bimo_cat_reaction",
+    # Desa scenes (rich outdoor & indoor village variety!)
+    "warung_kopi_malam",
+    "jalan_desa_gelap",
+    "sawah_malam_kabut",
+    "jembatan_sungai_kabut",
+    "kebun_pisang_malam",
+    "pos_ronda_desa",
+    "twist_desa_reveal",
 ]
 
 ALLOWED_ACTIONS = [
@@ -37,7 +43,10 @@ ALLOWED_ACTIONS = [
     "peek_open_door",
     "walk_across_room",
     "hold_broom_ready",
+    "chat_warung_kopi",
+    "walk_village_path",
     "shine_flashlight",
+    "point_scared",
     "tremble_sweat",
     "reach_curtain",
     "yank_curtain",
@@ -56,6 +65,8 @@ ALLOWED_CAMERAS = [
     "reveal_snap_zoom",
 ]
 
+ALLOWED_CAST = ["bimo", "pak_slamet", "kang_ujang", "bu_yanti", "pak_rt"]
+
 
 def load_character_bible() -> dict[str, Any]:
     return json.loads(BIBLE_PATH.read_text(encoding="utf-8"))
@@ -67,7 +78,6 @@ def _slugify(text: str) -> str:
 
 
 def auto_refill_stories(min_pending: int = 5) -> list[dict[str, Any]]:
-    """Automatically brainstorm fresh kota/desa horror-to-comedy episodes when queue < min_pending."""
     episodes: list[dict[str, Any]] = json.loads(EPISODES_PATH.read_text(encoding="utf-8"))
     state: dict[str, Any] = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     recipes: dict[str, Any] = json.loads(RECIPES_PATH.read_text(encoding="utf-8"))
@@ -88,13 +98,13 @@ def auto_refill_stories(min_pending: int = 5) -> list[dict[str, Any]]:
             f"twist_style={top_recipe.get('twist_archetype')}) with BRAND-NEW locations and punchlines!"
         )
 
-    prompt = f"""Kamu adalah penulis cerita animasi storytelling Indonesia (sekelas kisah nyata horor-komedi yang seru didengar di tongkrongan).
-Buat {needed} ide episode BARU yang 100% original, bergantian antara latar `kota` (karakter tetap: `bimo`) dan latar `desa` (karakter tetap: `pak_slamet`).
+    prompt = f"""Kamu adalah penulis cerita animasi storytelling Indonesia.
+Buat {needed} ide episode BARU yang 100% original, bergantian antara latar `kota` (karakter tetap: `bimo`) dan latar `desa` (karakter tetap: `pak_slamet` bersama warga desa seperti Kang Ujang, Bu Yanti, Pak RT).
 {streak_hint}
 
 Aturan WAJIB:
 1. JANGAN mengulang slug berikut: {sorted(list(used_slugs))[-25:]}
-2. Karakter harus melakukan aktivitas nyata (misal: lagi ngerjain tugas di laptop, lagi masak mie, lagi ronda, lagi benerin motor) lalu diganggu kejadian horor yang bikin dia mengecek sana-sini sebelum akhirnya ketemu plot twist kocak!
+2. Setiap cerita harus punya aktivitas nyata, perpindahan banyak lokasi, interaksi antar karakter, ketegangan horor pelan yang bikin merinding, lalu ending plot twist kocak!
 3. Kembalikan HANYA JSON array valid:
 [
   {{
@@ -133,41 +143,45 @@ Aturan WAJIB:
 
 
 def build_episode_storyboard(episode_seed: dict[str, Any]) -> dict[str, Any]:
-    """Generate a living, active, non-poetic 75-95s (165-195 words, 14 action shots) horror-to-comedy story."""
+    """Generate a rich, multi-character, multi-location 75-105s Indonesian horror-to-comedy story."""
     bible = load_character_bible()
-    setting_type = episode_seed.get("setting_type", "kota")
+    setting_type = episode_seed.get("setting_type", "desa")
     protagonist = bible["protagonists"][setting_type]
 
-    prompt = f"""Kamu adalah Sutradara Animasi Storytelling Indonesia (gaya bercerita hidup seperti teman yang lagi cerita pengalaman nyata yang seru & mencekam, BUKAN puisi, BUKAN novel sastra, BUKAN monolog kaku!).
+    if setting_type == "desa":
+        cast_guide = """KARAKTER DESA YANG WAJIB BERINTERAKSI (GUNAKAN 3-4 KARAKTER!):
+- `pak_slamet`: Tokoh utama tetap — bapak tua desa bijak tapi suka penasaran (peci hitam, sarung di bahu, senter jadul).
+- `kang_ujang`: Teman ronda yang cerewet & penakut (kaos garis hijau, bawa kentongan bambu).
+- `bu_yanti`: Pemilik warung kopi malam yang suka cerita rumor angker (kerudung merah marun, baju batik).
+- `pak_rt`: Pak RT berkacamata yang sok berani / jadi sumber kelucuan di ending!
+
+ALUR 14 SHOT DESA YANG HIDUP & BERVARIASI LATARNYA (WAJIB PAKAI SEMUA LATAR INI!):
+- Shot 1-2 (`warung_kopi_malam`, cast `["pak_slamet", "kang_ujang", "bu_yanti"]`, action `chat_warung_kopi`): Mulai hangat & hidup! Jam 10 malam di warung kopi Bu Yanti, Pak Slamet & Kang Ujang lagi ngopi sambil dengerin Bu Yanti cerita serem soal sosok putih tinggi yang sering melambai di ujung kebun pisang dekat sungai!
+- Shot 3-4 (`jalan_desa_gelap`, cast `["pak_slamet", "kang_ujang"]`, action `walk_village_path`): Selesai ngopi, Pak Slamet dan Kang Ujang jalan pulang berdua melewati jalan desa gelap sambil bawa senter. Kang Ujang udah mulai parnoan noleh kanan-kiri.
+- Shot 5-6 (`sawah_malam_kabut`, cast `["pak_slamet", "kang_ujang"]`, action `shine_flashlight`): Mereka melintasi pematang **sawah berkabut** yang sunyi banget, cuma suara jangkrik & kunang-kunang. Tiba-tiba dari seberang sawah terdengar suara desisan panjang dan angin mendadak dingin!
+- Shot 7-8 (`jembatan_sungai_kabut`, cast `["pak_slamet", "kang_ujang"]`, action `point_scared` / `tremble_sweat`, `has_shadow_entity=true`): Sampai di **jembatan kayu di atas sungai** yang airnya mengalir deras di bawah kabut, senter Pak Slamet kedip-kedip. Kang Ujang tiba-tiba nunjuk ketakutan ke ujung seberang jembatan — ada bayangan putih tinggi berdiri diam di tepi kebun pisang!
+- Shot 9 (`pos_ronda_desa`, cast `["pak_slamet", "kang_ujang"]`, action `tremble_sweat`): Mereka sempat lari mundur sebentar ke **pos ronda kayu**, napas ngos-ngosan. Pak Slamet penasaran banget, dia bilang nggak mungkin dibiarin, warga bisa ketakutan — akhirnya Pak Slamet ngajak Kang Ujang balik ngecek pakai senter!
+- Shot 10-12 (`kebun_pisang_malam`, cast `["pak_slamet", "kang_ujang"]`, action `walk_village_path` -> `shine_flashlight` -> `recoil_terrified`, `has_shadow_entity=true`, `lightning_flash=true`): Mereka jalan jinjit masuk ke **kebun pisang gelap**. Semakin dekat, sosok putih tinggi itu makin jelas melambai-lambai sambil mengeluarkan suara desisan aneh! Petir menyambar, Kang Ujang langsung sembunyi di belakang Pak Slamet. Pak Slamet memberanikan diri nyorot senter tepat ke wajah sosok putih itu!
+- Shot 13-14 (`twist_desa_reveal`, phase="comedy", cast `["pak_slamet", "kang_ujang", "pak_rt"]`, action `deadpan_facepalm`): Begitu cahaya senter nyorot terang... ternyata bukan pocong! Itu cuma **spanduk caleg lama yang sobek nyangkut di tiang bambu ketiup angin**, sementara di bawahnya ada **kambing putih milik Pak RT** lagi asyik ngunyah ujung spanduk sambil ngeluarin suara ngorok/desisan, dan Pak RT sendiri muncul sambil ngos-ngosan nyari kambingnya yang kabur! Pak Slamet & Kang Ujang langsung tepok jidat pasrah dengan 1 kalimat penutup nyelekit yang bikin ngakak!"""
+    else:
+        cast_guide = """KARAKTER KOTA: `bimo` (tokoh utama tetap). Boleh hadirkan interaksi tetangga/teman di lorong atau telepon!
+Pakai latar bervariasi: `kost_desk_studying`, `kost_exterior_rain`, `kost_door_corridor`, `kost_bed_phone`, `kost_window_closeup`, `kost_bedroom_dark`, `kost_curtain_reveal`, `twist_cat_clothesline`, `twist_bimo_cat_reaction`."""
+
+    prompt = f"""Kamu adalah Sutradara Animasi Storytelling Indonesia (gaya ngobrol tongkrongan yang hidup, seru, bikin merinding beneran, lalu endingnya ngakak — BUKAN puisi, BUKAN monolog kaku!).
 
 DETAIL EPISODE:
 - Latar: {setting_type.upper()} — {episode_seed['location_theme']}
-- Karakter Utama Tetap: {protagonist['name']} ({protagonist['role']})
+- Karakter Utama Tetap: {protagonist['name']}
 - Teror Horor: {episode_seed['horror_trope']}
 - Plot Twist Akhir: {episode_seed['twist_premise']}
 
-ATURAN MUTLAK PENULISAN CERITA (WAJIB 100%):
-1. **DILARANG KERAS GAYA PUISI / MONOLOG KAKU:**
-   - JANGAN pernah memakai kalimat puitis/baku seperti: "menuntut perhatian", "kesunyian malam", "terasa dingin di kulit", "kain abu-abu", "menyibak tirai", "hening mencekam", "jeng jeng", "eh anying", "arwah penasaran".
-   - Gunakan bahasa Indonesia **ngobrol yang hidup, konkret, dan penuh AKSI NYATA**! Ceritakan **apa yang sedang DILAKUKAN karakter** di setiap adegan (sebab → akibat → reaksi → aksi berikutnya!).
-2. **ALUR 1 CERITA UTUH PANJANG (75–95 DETIK, TOTAL 155–185 KATA, 14 SHOT AKSI):**
-   - **Shot 1 (Hook + Aktivitas Nyata):** Langsung buka saat {protagonist['name']} lagi beraktivitas normal (misal: lagi lembur ngetik tugas di laptop sambil makan mie jam 2 pagi) — TIBA-TIBA ada gangguan aneh (*tok, tok, tok* di kaca jendela belakangnya)! (`scene_id="kost_desk_studying"`, `character_action="typing_laptop"`)
-   - **Shot 2 (Reaksi Kaget & Berhenti):** Tangannya langsung berhenti ngetik, badannya kaku, pelan-pelan nengok ke arah jendela. (`scene_id="kost_desk_studying"`, `character_action="freeze_at_desk"`)
-   - **Shot 3 (Logika yang Bikin Merinding):** Awalnya dia pikir ranting pohon atau tetangga iseng — sampai dia sadar kamarnya di lantai tiga, luar jendela langsung jurang gang kosong, nggak ada balkon sama sekali! (`scene_id="kost_exterior_rain"`, `character_visible=false`)
-   - **Shot 4 (Investigasi #1 — Cek Lorong):** Nggak tenang, {protagonist['name']} bangun dari kursinya, jalan pelan ke pintu kamar, terus buka pintu dikit buat ngintip lorong kos. (`scene_id="kost_door_corridor"`, `character_action="peek_open_door"`)
-   - **Shot 5 (Lorong Kosong & Lampu Kedip):** Dia sempat manggil pelan *"Mas? Ada orang?"* tapi lorong gelap total, cuma lampu neon kedip-kedip dan semua pintu kamar tetangga tertutup rapat. (`scene_id="kost_door_corridor"`, `character_action="peek_open_door"`, `has_shadow_entity=false`)
-   - **Shot 6 (Rasa Aman Palsu — Balik ke Kasur):** Dia nutup pintu, balik duduk di kasur sambil ngecek jam di HP — jam dua lewat dua puluh. Dia coba meyakinkan diri sendiri cuma salah denger. (`scene_id="kost_bed_phone"`, `character_action="scroll_phone_bed"`)
-   - **Shot 7 (Eskalasi #2 — Ketukan Makin Keras!):** Baru aja mau narik selimut... *TOK! TOK! TOK!* Kali ini jauh lebih keras, sampe kaca jendelanya bergetar! (`scene_id="kost_window_closeup"`, `knock_ripple=true`, `sfx_cue="knock_3x"`, `character_visible=false`)
-   - **Shot 8 (Eskalasi #3 — Bayangan & Mata Nyala!):** Pas dia noleh ke jendela, di balik gorden yang sedikit kebuka, kelihatan jelas ada bayangan hitam goyang-goyang dan dua mata nyala ngeliatin langsung ke arahnya! (`scene_id="kost_window_closeup"`, `has_shadow_entity=true`, `lightning_flash=true`, `sfx_cue="thunder_crack"`, `character_visible=false`)
-   - **Shot 9 (Panik & Ambil Keputusan):** Jantungnya udah deg-degan nggak karuan, keringat dingin netes. Tapi daripada semalaman nggak bisa tidur karena ketakutan, dia nekat ambil sapu ijuk di pojok kamar. (`scene_id="kost_bedroom_dark"`, `character_action="tremble_sweat"`)
-   - **Shot 10 (Jalan Jinjit Melintasi Kamar):** Sambil pegang sapu kayak mau mukul maling, {protagonist['name']} jalan pelan-pelan banget melintasi kamar menuju jendela. (`scene_id="kost_bedroom_dark"`, `character_action="walk_across_room"`)
-   - **Shot 11 (Siap Konfrontasi di Depan Gorden):** Begitu sampai persis di depan gorden, suara cakaran makin keras. Tangannya gemetar megang ujung gorden, siap-siap ngitung satu... dua... tiga... (`scene_id="kost_curtain_reveal"`, `character_action="reach_curtain"`)
-   - **Shot 12 (Puncak — Tarik Gorden!):** Gordennya langsung dia sentak kebuka lebar-lebar! (`scene_id="kost_curtain_reveal"`, `character_action="yank_curtain"`, `sfx_cue="vinyl_scratch"`)
-   - **Shot 13 (Plot Twist Reveal — phase="comedy"):** Begitu lampu gang di luar nyorot masuk... ternyata yang ngetok-ngetok dari tadi bukan setan, tapi kucing oren gendut ibu kos yang nyangkut kebalik di tali jemuran, kakinya kecantol celana boxer polkadot punya {protagonist['name']} sambil melotot balik nggak merasa bersalah! (`scene_id="twist_cat_clothesline"`, `character_visible=false`, `sfx_cue="cat_meow"`)
-   - **Shot 14 (Reaksi Interaktif & Punchline — phase="comedy"):** {protagonist['name']} cuma bisa bengong, pelan-pelan nurunin sapunya, lalu tepok jidat pasrah dengan satu kalimat penutup kocak yang super relatable (contoh: *"Pantesan kolor kesayangan ilang dua hari, ternyata dipake bungee jumping sama preman oren."*), lalu langsung selesai! (`scene_id="twist_bimo_cat_reaction"`, `character_action="drop_broom_deadpan"`, `sfx_cue="comedic_boing"`)
+{cast_guide}
 
-3. Sesuaikan detail lokasi/aksi jika `setting_type == "desa"` (pakai `village_porch_night`, `village_banana_grove`, `village_pos_ronda`, dan `Pak Slamet` pegang senter/sarung).
-4. Pada `narration`, boleh pakai inline tag vokal HANYA `<short pause>`, `<long pause>`, `<breath>`, `<gasp>`, `<sigh>`, `<chuckle>`. DILARANG ada `[kurung]` atau `(tanda kurung)` di `narration`.
+ATURAN MUTLAK (WAJIB 100%):
+1. **BAHASA NGOBROL HIDUP & BUKAN PUISI:** Dilarang keras memakai kata puitis/kaku ("kesunyian malam", "menuntut perhatian", "menyibak tirai", "jeng jeng", "arwah penasaran"). Pakai dialog singkat & narasi cerita yang mengalir seperti orang bercerita langsung!
+2. **DURASI IDEAL 70–95 DETIK:** Tulis TOTAL **135–160 kata** bahasa Indonesia terbagi rapi dalam **14 shot** (rata-rata 9–12 kata per shot).
+3. **MULTI-KARAKTER:** Di setiap shot, isi `cast` (array 1 sampai 3 karakter dari `{ALLOWED_CAST}` yang tampil bersama di layar!).
+4. Pada `narration`, boleh pakai inline tag vokal HANYA `<short pause>`, `<long pause>`, `<breath>`, `<gasp>`, `<sigh>`, `<chuckle>`. DILARANG ada `[kurung]` atau `(tanda kurung)`.
 
 PILIHAN `scene_id`: {ALLOWED_SCENES}
 PILIHAN `character_action`: {ALLOWED_ACTIONS}
@@ -186,17 +200,18 @@ Kembalikan HANYA JSON object valid:
   "shots": [
     {{
       "shot_id": 1,
-      "act": "hook" | "setup" | "investigation" | "false_relief" | "escalation" | "climax" | "twist" | "punchline",
+      "act": "hook" | "setup" | "journey" | "escalation" | "climax" | "twist" | "punchline",
       "phase": "horror" | "comedy",
-      "narration": "Kalimat cerita aktif, natural, bahasa ngobrol (10-15 kata)",
+      "narration": "Kalimat cerita/dialog bahasa Indonesia natural (9-13 kata)",
       "scene_id": "salah satu dari ALLOWED_SCENES",
       "camera_angle": "salah satu dari ALLOWED_CAMERAS",
+      "cast": ["pak_slamet", "kang_ujang"],
       "character_action": "salah satu dari ALLOWED_ACTIONS",
       "character_visible": true,
       "has_shadow_entity": false,
       "knock_ripple": false,
       "lightning_flash": false,
-      "rain_intensity": 0.6,
+      "rain_intensity": 0.2,
       "sfx_cue": "none | knock_3x | door_creak | footsteps | heartbeat | eerie_riser | thunder_crack | vinyl_scratch | comedic_boing | cat_meow | bruh_boom"
     }}
   ]
@@ -211,10 +226,12 @@ Kembalikan HANYA JSON object valid:
 
     for s in storyboard.get("shots", []):
         if s.get("scene_id") not in ALLOWED_SCENES:
-            s["scene_id"] = "kost_bedroom_dark" if setting_type == "kota" else "village_porch_night"
+            s["scene_id"] = "warung_kopi_malam" if setting_type == "desa" else "kost_bedroom_dark"
         if s.get("character_action") not in ALLOWED_ACTIONS:
-            s["character_action"] = "typing_laptop" if s.get("phase") == "horror" else "deadpan_facepalm"
+            s["character_action"] = "walk_village_path" if setting_type == "desa" else "typing_laptop"
         if s.get("camera_angle") not in ALLOWED_CAMERAS:
             s["camera_angle"] = "medium_shot"
+        cast = [c for c in (s.get("cast") or [protagonist["id"]]) if c in ALLOWED_CAST]
+        s["cast"] = cast[:3] if cast else [protagonist["id"]]
 
     return storyboard

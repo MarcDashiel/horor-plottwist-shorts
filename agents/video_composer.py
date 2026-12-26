@@ -15,18 +15,26 @@ def _format_ass_time(sec: float) -> str:
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
+def _wrap_caption_text(txt: str, max_line_chars: int = 16) -> str:
+    words = txt.split()
+    if len(txt) <= max_line_chars or len(words) <= 1:
+        return txt
+    mid = max(1, len(words) // 2)
+    return " ".join(words[:mid]) + r"\N" + " ".join(words[mid:])
+
+
 def _write_viral_ass_subtitles(chunks: list[dict[str, Any]], ass_path: Path) -> Path:
-    """Crisp centered 2-3 word pop-in subtitles (Horror ice-white -> Comedy bright yellow)."""
+    """Crisp centered 2-3 word pop-in subtitles with smart wrapping (never clips at edges)."""
     header = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
-WrapStyle: 2
+WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Horror,DejaVu Sans,76,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,7,2,2,80,80,430,1
-Style: Comedy,DejaVu Sans,84,&H0000E5FF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,8,2,2,80,80,430,1
+Style: Horror,DejaVu Sans,64,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,90,90,410,1
+Style: Comedy,DejaVu Sans,70,&H0000E5FF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,7,2,2,90,90,410,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -34,7 +42,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     lines = [header]
     for ch in chunks:
         style = "Horror" if ch.get("phase") == "horror" else "Comedy"
-        txt = ch["text"].replace("{", "").replace("}", "").upper()
+        txt = _wrap_caption_text(ch["text"].replace("{", "").replace("}", "").upper())
         st = _format_ass_time(ch["start"])
         en = _format_ass_time(ch["end"])
         lines.append(
