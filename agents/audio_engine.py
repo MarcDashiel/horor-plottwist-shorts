@@ -129,7 +129,7 @@ def generate_episode_voiceover(storyboard: dict[str, Any], work_dir: Path) -> di
     horror_raw, model_1 = _synthesize_pass(
         text=horror_text,
         voice=voice,
-        style="quiet, eerie, serious Indonesian horror storytelling, slow suspenseful pacing building to dread",
+        style="natural conversational Indonesian horror storytelling, gripping, engaging, tense suspenseful pacing, quiet dread when scary",
     )
     h_frames, ch, sw, fr = _pcm_or_wav_to_frames(horror_raw)
     horror_wav = audio_dir / "vo_horror.wav"

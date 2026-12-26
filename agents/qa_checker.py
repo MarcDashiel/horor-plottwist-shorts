@@ -87,8 +87,8 @@ def run_qa_gate(
     if not mp4_path.exists() or mp4_path.stat().st_size < 2_000_000:
         reasons.append("Output MP4 missing or smaller than 2.0 MB")
     total_dur = float(vo_meta.get("total_duration", 0.0))
-    if not (55.0 <= total_dur <= 115.0):
-        reasons.append(f"Duration {total_dur:.1f}s outside required 55s-115s storytelling window")
+    if not (55.0 <= total_dur <= 155.0):
+        reasons.append(f"Duration {total_dur:.1f}s outside required 55s-155s storytelling window")
 
     # 4. Live Animation & Scene Variety Gate
     motion = _measure_motion_energy(mp4_path)

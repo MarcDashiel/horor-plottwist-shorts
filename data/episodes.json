@@ -6,7 +6,8 @@
     "location_theme": "Kamar kos lantai 3 tengah malam saat hujan gerimis",
     "horror_trope": "Suara ketukan pelan di kaca jendela lantai 3 padahal tidak ada balkon",
     "twist_premise": "Kucing oren tetangga nyangkut di jemuran sempak sambil menatap tajam",
-    "status": "done"
+    "status": "failed",
+    "last_error": "QA Gate BLOCKED upload for ketukan-jendela-kos-lantai-tiga: ['Duration 127.9s outside required 55s-115s storytelling window']"
   },
   {
     "slug": "sosok-putih-di-kebun-pisang-malam-jumat",
