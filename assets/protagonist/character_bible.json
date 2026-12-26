@@ -1,0 +1,21 @@
+{
+  "style_dna": "Bold thick black ink outlines, clean expressive 2D cartoon animation style like viral YouTube Shorts storytelling (KnoxClips style), flat cel-shaded colors, expressive round eyes, cinematic lighting contrast, NOT photorealistic, NOT 3D, NOT anime.",
+  "protagonists": {
+    "kota": {
+      "id": "bimo",
+      "name": "Bimo",
+      "role": "Karakter tetap latar kota (anak kos / pekerja muda Indonesia)",
+      "ref_image": "assets/protagonist/bimo_kota_ref.png",
+      "visual_prompt": "Bimo, a relatable Indonesian young man in his early 20s with warm tan skin, slightly messy short black hair, wearing a signature dark teal-gray hoodie with white drawstrings and dark jeans, bold thick black ink outlines, expressive 2D cartoon style",
+      "voice_persona": "Algenib"
+    },
+    "desa": {
+      "id": "pak_slamet",
+      "name": "Pak Slamet",
+      "role": "Karakter tetap latar desa (bapak-bapak tua desa Indonesia)",
+      "ref_image": "assets/protagonist/pak_slamet_desa_ref.png",
+      "visual_prompt": "Pak Slamet, an iconic Indonesian elderly village man in his late 50s with warm tan skin, thin neat mustache, wearing a classic black peci cap, faded light brown buttoned shirt, traditional checkered sarung draped over one shoulder, holding a vintage metal flashlight, bold thick black ink outlines, expressive 2D cartoon style",
+      "voice_persona": "Algenib"
+    }
+  }
+}

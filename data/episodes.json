@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "ketukan-jendela-kos-lantai-tiga",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Kamar kos lantai 3 tengah malam saat hujan gerimis",
+    "horror_trope": "Suara ketukan pelan di kaca jendela lantai 3 padahal tidak ada balkon",
+    "twist_premise": "Kucing oren tetangga nyangkut di jemuran sempak sambil menatap tajam",
+    "status": "pending"
+  },
+  {
+    "slug": "sosok-putih-di-kebun-pisang-malam-jumat",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Jalan setapak kebun pisang desa berkabut jam 11 malam",
+    "horror_trope": "Sosok putih tinggi melambai-lambai di balik pohon pisang dengan suara desisan",
+    "twist_premise": "Spanduk caleg lama yang sobek ketiup angin nyangkut di bambu",
+    "status": "pending"
+  },
+  {
+    "slug": "langkah-kaki-di-lorong-kantor-lembur",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Lorong kantor sepi lampu berkedip jam 10 malam saat lembur sendirian",
+    "horror_trope": "Suara seretan berat dan nafas terengah-engah mendekat dari pantry gelap",
+    "twist_premise": "OB kantor lagi nyeret galon air yang bocor sambil ngos-ngosan",
+    "status": "pending"
+  },
+  {
+    "slug": "suara-tangisan-dari-sumur-belakang-rumah",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Halaman belakang rumah tua di desa dekat sumur timba gelap",
+    "horror_trope": "Suara rintihan sedih dan bayangan rambut panjang di pinggir sumur tengah malam",
+    "twist_premise": "HP keponakan ketinggalan di pinggir sumur lagi muter sinetron azab volume maksimal",
+    "status": "pending"
+  },
+  {
+    "slug": "penumpang-terakhir-lift-apartemen",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Lift apartemen redup yang berhenti sendiri di lantai kosong",
+    "horror_trope": "Lampu lift mati nyala, pintu kebuka di lantai gelap dan ada tangan pucat menahan pintu",
+    "twist_premise": "Tetangga lagi maskeran bengkoang tebal mau ambil paket COD di lobi",
+    "status": "pending"
+  },
+  {
+    "slug": "bayangan-di-pos-ronda-ujung-desa",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Pos ronda kayu ujung desa dekat pemakaman saat kabut tebal",
+    "horror_trope": "Kentongan berbunyi sendiri dan sosok hitam duduk diam menunduk di pojok pos",
+    "twist_premise": "Pak RT ketiduran habis makan sate kambing, kentongan kena ekor kambing lewat",
+    "status": "pending"
+  }
+]

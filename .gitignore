@@ -1,0 +1,24 @@
+# Secrets & local config
+secrets/
+config.json
+.env
+*.token
+*.key
+
+# Rendered media & temp outputs
+output/
+tmp/
+*.mp4
+*.wav
+*.mp3
+!assets/sfx/*.wav
+!assets/sfx/*.mp3
+!assets/bgm/*.wav
+!assets/bgm/*.mp3
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
