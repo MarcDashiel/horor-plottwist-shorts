@@ -16,8 +16,7 @@
     "location_theme": "Jalan setapak kebun pisang desa berkabut jam 11 malam",
     "horror_trope": "Sosok putih tinggi melambai-lambai di balik pohon pisang dengan suara desisan",
     "twist_premise": "Spanduk caleg lama yang sobek ketiup angin nyangkut di bambu",
-    "status": "failed",
-    "last_error": "QA Gate BLOCKED upload for sosok-putih-di-kebun-pisang-malam-jumat: ['Vision QA failed captions_clean: Character designs are stable. Captions in frame three are cut off. Visual style transition marks the genre shift.']"
+    "status": "done"
   },
   {
     "slug": "langkah-kaki-di-lorong-kantor-lembur",

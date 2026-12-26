@@ -480,11 +480,13 @@ def _draw_character(
     shirt_shadow = prof["shirt_shadow"]
 
     walking = action in ("walk_village_path", "walk_across_room")
-    panic = action in ("tremble_sweat", "recoil_terrified", "point_scared") and phase == "horror"
-    breath_y = math.sin(t * (8.5 if panic else 3.2) + cx * 0.01) * (8.0 if phase == "horror" else 4.5) * sc
-    walk_bob = abs(math.sin(t * 7.6 + cx * 0.02)) * 18.0 * sc if walking else 0.0
-    tremble_x = math.sin(t * 44.0 + cx) * (6.0 if char_id == "kang_ujang" else 4.0) * sc if panic else 0.0
-    droop_y = 20.0 * min(1.0, local_t * 2.2) * sc if action in ("deadpan_facepalm", "drop_broom_deadpan") else 0.0
+    is_climax_scare = action in ("recoil_terrified", "point_scared") and phase == "horror"
+    is_worried = action in ("tremble_sweat", "shine_flashlight", "recoil_terrified", "point_scared") and phase == "horror"
+    breath_y = math.sin(t * (4.2 if is_worried else 2.6) + cx * 0.01) * (5.0 if is_worried else 3.5) * sc
+    walk_bob = abs(math.sin(t * 7.2 + cx * 0.02)) * 14.0 * sc if walking else 0.0
+    # Smooth subtle shiver ONLY during brief climax scare (NO 44Hz robotic buzzing!)
+    tremble_x = math.sin(t * 14.0 + cx) * (2.5 if is_climax_scare else 0.0) * sc
+    droop_y = 14.0 * min(1.0, local_t * 2.0) * sc if action in ("deadpan_facepalm", "drop_broom_deadpan") else 0.0
 
     bx = cx + tremble_x
     by = cy + breath_y - walk_bob + droop_y
@@ -535,23 +537,24 @@ def _draw_character(
         r_elb = (bx + 160 * sc * facing, by - 12 * sc)
         r_hand = (bx + 255 * sc * facing, by - 55 * sc + math.sin(t * 25) * 8 * sc)
     elif action in ("deadpan_facepalm", "drop_broom_deadpan"):
-        raise_p = min(1.0, local_t * 2.6)
+        # Clean forehead palm rest (above eyes, natural tired gesture!)
+        raise_p = min(1.0, local_t * 2.2)
         l_elb = _rot(l_sh[0], l_sh[1], 118 * sc, 118)
         l_hand = _rot(l_elb[0], l_elb[1], 108 * sc, 92)
-        r_elb = (bx + 142 * sc, by + (55 - 86 * raise_p) * sc)
-        r_hand = (bx + (110 - 120 * raise_p) * sc, by + (130 - 320 * raise_p) * sc)
+        r_elb = (bx + 148 * sc, by + (45 - 95 * raise_p) * sc)
+        r_hand = (bx + (110 - 95 * raise_p) * sc, by + (115 - 355 * raise_p) * sc)
     elif walking:
-        sw = math.sin(t * 7.6 + cx * 0.02) * 26
+        sw = math.sin(t * 7.2 + cx * 0.02) * 22
         l_elb = _rot(l_sh[0], l_sh[1], 118 * sc, 110 + sw)
         l_hand = _rot(l_elb[0], l_elb[1], 105 * sc, 92 + sw)
-        r_elb = _rot(r_sh[0], r_sh[1], 118 * sc, 52 - sw * 0.6)
-        r_hand = _rot(r_elb[0], r_elb[1], 112 * sc, 12 if char_id == "pak_slamet" else 75 - sw * 0.6)
-    else:  # tremble_sweat / recoil_terrified
-        jit = math.sin(t * 34.0 + cx) * 9
-        l_elb = _rot(l_sh[0], l_sh[1], 115 * sc, 140 + jit)
-        l_hand = _rot(l_elb[0], l_elb[1], 102 * sc, -38 + jit)
-        r_elb = _rot(r_sh[0], r_sh[1], 115 * sc, 40 - jit)
-        r_hand = _rot(r_elb[0], r_elb[1], 102 * sc, -142 - jit)
+        r_elb = _rot(r_sh[0], r_sh[1], 118 * sc, 52 - sw * 0.5)
+        r_hand = _rot(r_elb[0], r_elb[1], 112 * sc, 12 if char_id == "pak_slamet" else 75 - sw * 0.5)
+    else:  # tremble_sweat / recoil_terrified — natural defensive arms (NO frantic buzzing!)
+        sway = math.sin(t * 4.5 + cx) * 4
+        l_elb = _rot(l_sh[0], l_sh[1], 115 * sc, 132 + sway)
+        l_hand = _rot(l_elb[0], l_elb[1], 102 * sc, -18 + sway)
+        r_elb = _rot(r_sh[0], r_sh[1], 115 * sc, 48 - sway)
+        r_hand = _rot(r_elb[0], r_elb[1], 102 * sc, -162 - sway)
 
     _capsule_limb(img, l_sh, l_elb, arm_w, shirt)
     _capsule_limb(img, l_elb, l_hand, int(arm_w * 0.88), shirt)
@@ -612,61 +615,71 @@ def _draw_character(
             (hx + 30 * sc, hy - 105 * sc), (hx - 48 * sc, hy - 88 * sc),
         ], (26, 24, 30), outline=max(3, int(5 * sc)))
 
-    # --- EYES, GLASSES, EYEBROWS ---
-    blink = ((t + cx * 0.004) % 3.1) > 2.96 and not panic
-    pupil_dx = 12 * sc * facing if action in ("point_scared", "shine_flashlight", "chat_warung_kopi") else math.sin(t * 2.4 + cx) * 8 * sc
-    pupil_r = 9 * sc if panic else 16 * sc
+    # --- NATURAL CALM EYES (NO excessive left-right wiper movement!) ---
+    blink = ((t + cx * 0.004) % 3.4) > 3.26 and not is_climax_scare
+    # Steady natural gaze toward target / conversation partner (tiny subtle glance only every ~4s)
+    subtle_glance = 3.0 * sc * facing if (int(t * 0.35 + cx) % 3 == 0) else 0.0
+    pupil_dx = (7.0 * sc * facing) if action in ("point_scared", "shine_flashlight", "chat_warung_kopi") else subtle_glance
+    pupil_r = 12 * sc if is_climax_scare else 15 * sc
 
     for side, ex in [(-1, hx - 52 * sc), (1, hx + 52 * sc)]:
         ey = hy - 12 * sc
         if blink:
-            cv2.line(img, (int(ex - 28 * sc), int(ey)), (int(ex + 28 * sc), int(ey)), INK, max(3, int(5 * sc)), cv2.LINE_AA)
+            cv2.line(img, (int(ex - 26 * sc), int(ey)), (int(ex + 26 * sc), int(ey)), INK, max(3, int(5 * sc)), cv2.LINE_AA)
         else:
-            _ellipse(img, (ex, ey), (34 * sc, 40 * sc), 0, (246, 246, 250), outline=max(3, int(4 * sc)))
+            _ellipse(img, (ex, ey), (32 * sc, 37 * sc), 0, (246, 246, 250), outline=max(3, int(4 * sc)))
             _circle(img, (ex + pupil_dx, ey + 2 * sc), pupil_r, INK, outline=0)
             cv2.circle(img, (int(ex + pupil_dx - 4 * sc), int(ey - 4 * sc)), max(2, int(4 * sc)), (255, 255, 255), -1, cv2.LINE_AA)
             if phase == "comedy":
-                _poly(img, [(ex - 36 * sc, ey - 42 * sc), (ex + 36 * sc, ey - 42 * sc), (ex + 36 * sc, ey - 2 * sc), (ex - 36 * sc, ey - 2 * sc)], skin, outline=max(2, int(4 * sc)))
+                _poly(img, [(ex - 34 * sc, ey - 40 * sc), (ex + 34 * sc, ey - 40 * sc), (ex + 34 * sc, ey - 6 * sc), (ex - 34 * sc, ey - 6 * sc)], skin, outline=max(2, int(3 * sc)))
 
         if prof["glasses"]:
-            cv2.rectangle(img, (int(ex - 42 * sc), int(ey - 32 * sc)), (int(ex + 42 * sc), int(ey + 32 * sc)), INK, max(3, int(5 * sc)))
-        brow_y = ey - 52 * sc
+            cv2.rectangle(img, (int(ex - 40 * sc), int(ey - 30 * sc)), (int(ex + 40 * sc), int(ey + 30 * sc)), INK, max(3, int(4 * sc)))
+        # Smooth natural curved eyebrows (never overly rigid/extreme!)
+        brow_y = int(ey - 48 * sc)
         if phase == "comedy":
-            cv2.line(img, (int(ex - 30 * sc), int(brow_y + 10 * sc)), (int(ex + 30 * sc), int(brow_y + 10 * sc)), INK, max(3, int(8 * sc)), cv2.LINE_AA)
+            cv2.line(img, (int(ex - 26 * sc), int(brow_y + 6 * sc)), (int(ex + 26 * sc), int(brow_y + 6 * sc)), INK, max(3, int(6 * sc)), cv2.LINE_AA)
+        elif action == "chat_warung_kopi":
+            cv2.ellipse(img, (int(ex), int(brow_y + 8 * sc)), (int(24 * sc), int(10 * sc)), 0, 200, 340, INK, max(3, int(6 * sc)), cv2.LINE_AA)
+        elif is_climax_scare:
+            cv2.ellipse(img, (int(ex), int(brow_y + 2 * sc)), (int(24 * sc), int(14 * sc)), side * -12, 200, 340, INK, max(3, int(6 * sc)), cv2.LINE_AA)
         else:
-            cv2.line(img, (int(ex - 28 * sc), int(brow_y + side * 10 * sc)), (int(ex + 28 * sc), int(brow_y - side * 12 * sc)), INK, max(3, int(8 * sc)), cv2.LINE_AA)
+            cv2.ellipse(img, (int(ex), int(brow_y + 6 * sc)), (int(24 * sc), int(10 * sc)), side * -8, 200, 340, INK, max(3, int(6 * sc)), cv2.LINE_AA)
 
     if prof["glasses"]:
-        cv2.line(img, (int(hx - 10 * sc), int(hy - 12 * sc)), (int(hx + 10 * sc), int(hy - 12 * sc)), INK, max(3, int(5 * sc)))
+        cv2.line(img, (int(hx - 10 * sc), int(hy - 12 * sc)), (int(hx + 10 * sc), int(hy - 12 * sc)), INK, max(3, int(4 * sc)))
 
     # Nose & Mustache
-    cv2.line(img, (int(hx), int(hy + 12 * sc)), (int(hx + 9 * sc), int(hy + 36 * sc)), INK, max(3, int(4 * sc)), cv2.LINE_AA)
+    cv2.line(img, (int(hx), int(hy + 12 * sc)), (int(hx + 8 * sc), int(hy + 34 * sc)), INK, max(3, int(4 * sc)), cv2.LINE_AA)
     if prof["mustache"]:
-        _poly(img, [(hx - 44 * sc, hy + 64 * sc), (hx - 14 * sc, hy + 50 * sc), (hx + 14 * sc, hy + 50 * sc), (hx + 44 * sc, hy + 64 * sc), (hx + 30 * sc, hy + 72 * sc), (hx - 30 * sc, hy + 72 * sc)], (46, 44, 50), outline=3)
+        _poly(img, [(hx - 42 * sc, hy + 62 * sc), (hx - 14 * sc, hy + 50 * sc), (hx + 14 * sc, hy + 50 * sc), (hx + 42 * sc, hy + 62 * sc), (hx + 28 * sc, hy + 70 * sc), (hx - 28 * sc, hy + 70 * sc)], (46, 44, 50), outline=3)
 
-    # --- AUDIO-SYNCED LIP-SYNC MOUTH ---
-    my = hy + (92 if prof["mustache"] else 80) * sc
+    # --- AUDIO-SYNCED LIP-SYNC MOUTH (Natural, non-exaggerated!) ---
+    my = hy + (90 if prof["mustache"] else 78) * sc
     if is_speaking and mouth_open > 0.14:
-        mh = (10 + mouth_open * 34) * sc
-        mw = (26 + mouth_open * 14) * sc
+        mh = (8 + mouth_open * 24) * sc
+        mw = (22 + mouth_open * 10) * sc
         _ellipse(img, (hx, my), (mw, mh), 0, (46, 36, 118), outline=max(3, int(4 * sc)))
-        _poly(img, [(hx - mw * 0.68, my - mh * 0.7), (hx + mw * 0.68, my - mh * 0.7), (hx + mw * 0.52, my - mh * 0.25), (hx - mw * 0.52, my - mh * 0.25)], (245, 245, 248), outline=0)
+        _poly(img, [(hx - mw * 0.65, my - mh * 0.7), (hx + mw * 0.65, my - mh * 0.7), (hx + mw * 0.5, my - mh * 0.25), (hx - mw * 0.5, my - mh * 0.25)], (245, 245, 248), outline=0)
     else:
-        if panic:
-            _ellipse(img, (hx, my), (22 * sc, 24 * sc), 0, (42, 32, 115), outline=max(3, int(4 * sc)))
+        if action == "chat_warung_kopi":
+            # Friendly relaxed listening smile at warung!
+            cv2.ellipse(img, (int(hx), int(my - 4 * sc)), (int(22 * sc), int(10 * sc)), 0, 15, 165, INK, max(3, int(5 * sc)), cv2.LINE_AA)
+        elif is_climax_scare:
+            _ellipse(img, (hx, my), (16 * sc, 18 * sc), 0, (42, 32, 115), outline=max(3, int(4 * sc)))
         elif phase == "comedy":
-            cv2.line(img, (int(hx - 28 * sc), int(my)), (int(hx + 28 * sc), int(my - 3 * sc)), INK, max(3, int(5 * sc)), cv2.LINE_AA)
+            cv2.line(img, (int(hx - 24 * sc), int(my)), (int(hx + 24 * sc), int(my - 2 * sc)), INK, max(3, int(5 * sc)), cv2.LINE_AA)
         else:
-            cv2.ellipse(img, (int(hx), int(my + 8 * sc)), (int(24 * sc), int(10 * sc)), 0, 195, 345, INK, max(3, int(5 * sc)), cv2.LINE_AA)
+            cv2.ellipse(img, (int(hx), int(my + 6 * sc)), (int(20 * sc), int(8 * sc)), 0, 200, 340, INK, max(3, int(5 * sc)), cv2.LINE_AA)
 
-    if panic:
-        drop_y = hy - 68 * sc + ((t * 68 + cx) % 105) * sc
-        _poly(img, [(hx + 104 * sc, drop_y - 20 * sc), (hx + 116 * sc, drop_y + 8 * sc), (hx + 104 * sc, drop_y + 18 * sc), (hx + 92 * sc, drop_y + 8 * sc)], (245, 215, 130), outline=3)
+    if is_climax_scare:
+        drop_y = hy - 68 * sc + ((t * 58 + cx) % 95) * sc
+        _poly(img, [(hx + 104 * sc, drop_y - 18 * sc), (hx + 114 * sc, drop_y + 6 * sc), (hx + 104 * sc, drop_y + 15 * sc), (hx + 94 * sc, drop_y + 6 * sc)], (245, 215, 130), outline=3)
 
     if action in ("deadpan_facepalm", "drop_broom_deadpan"):
         _capsule_limb(img, r_sh, r_elb, arm_w, shirt)
         _capsule_limb(img, r_elb, r_hand, int(arm_w * 0.88), shirt)
-        _ellipse(img, r_hand, (40 * sc, 48 * sc), -18, skin, outline=max(3, int(4 * sc)))
+        _ellipse(img, r_hand, (34 * sc, 30 * sc), -12, skin, outline=max(3, int(4 * sc)))
 
 
 # =============================================================================
@@ -805,9 +818,11 @@ def render_animated_episode(
                             (W * 0.80, H * 0.59, 0.74, -1),
                         ]
 
+                shot_speaker = shot.get("speaker", "narrator")
                 for c_idx, (cid, (cx, cy, csc, facing)) in enumerate(zip(cast, slots)):
-                    # Speaking lead switches naturally with scene context (Bu Yanti at warung, Pak Slamet leading!)
-                    is_lead = (c_idx == len(cast) - 1) if scene_id == "warung_kopi_malam" else (c_idx == 0)
+                    # Lip-sync ONLY the character who is actually speaking in this shot!
+                    # When narrator speaks, characters stay naturally reactive without fake talking!
+                    is_lead = (cid == shot_speaker)
                     _draw_character(
                         frame,
                         char_id=cid,

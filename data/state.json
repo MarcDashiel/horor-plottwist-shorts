@@ -1,9 +1,11 @@
 {
-  "processed_slugs": [],
+  "processed_slugs": [
+    "sosok-putih-di-kebun-pisang-malam-jumat"
+  ],
   "used_settings": [],
   "used_twists": [],
-  "total_published": 2,
-  "last_run_utc": "2026-12-26T07:26:44.010185+00:00",
+  "total_published": 3,
+  "last_run_utc": "2026-12-26T09:03:49.359574+00:00",
   "history": [
     {
       "slug": "ketukan-jendela-kos-lantai-tiga",
@@ -26,6 +28,17 @@
       "tiktok_publish_id": null,
       "publish_at": "2026-12-27T12:00:00+08:00",
       "output_mp4": "C:\\Users\\Dashiel\\.gemini\\antigravity\\scratch\\horor-plottwist-shorts\\output\\ketukan-jendela-kos-lantai-tiga\\ketukan-jendela-kos-lantai-tiga.mp4"
+    },
+    {
+      "slug": "sosok-putih-di-kebun-pisang-malam-jumat",
+      "setting_type": "desa",
+      "protagonist": "pak_slamet",
+      "horror_trope": "Sosok putih tinggi melambai-lambai di balik pohon pisang dengan suara desisan",
+      "twist_archetype": "Zonk kambing dan spanduk",
+      "youtube_id": null,
+      "tiktok_publish_id": null,
+      "publish_at": "2026-12-27T12:00:00+08:00",
+      "output_mp4": "C:\\Users\\Dashiel\\.gemini\\antigravity\\scratch\\horor-plottwist-shorts\\output\\sosok-putih-di-kebun-pisang-malam-jumat\\sosok-putih-di-kebun-pisang-malam-jumat.mp4"
     }
   ]
 }
