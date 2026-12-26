@@ -86,9 +86,20 @@ def generate_text_with_fallback(
 
 
 def extract_json_block(raw_text: str) -> Any:
-    """Robustly parse JSON from an LLM response (handles ```json fences)."""
+    """Robustly parse JSON from an LLM response (handles ```json fences or surrounding prose)."""
     cleaned = raw_text.strip()
     fence = re.search(r"```(?:json)?\s*(.*?)```", cleaned, flags=re.DOTALL | re.IGNORECASE)
     if fence:
         cleaned = fence.group(1).strip()
-    return json.loads(cleaned)
+    try:
+        return json.loads(cleaned)
+    except Exception:
+        # Fallback: slice from first '{' or '[' to last '}' or ']'
+        start_obj, start_arr = cleaned.find("{"), cleaned.find("[")
+        starts = [i for i in (start_obj, start_arr) if i != -1]
+        if starts:
+            s = min(starts)
+            end = max(cleaned.rfind("}"), cleaned.rfind("]"))
+            if end > s:
+                return json.loads(cleaned[s : end + 1])
+        raise

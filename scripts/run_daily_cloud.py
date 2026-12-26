@@ -170,6 +170,8 @@ def main() -> None:
             state["last_run_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
             produced += 1
         except Exception as exc:
+            import traceback
+            traceback.print_exc()
             print(f"[ERROR] Episode {ep['slug']} failed: {exc}", flush=True)
             ep["status"] = "failed"
             ep["last_error"] = str(exc)
@@ -177,6 +179,8 @@ def main() -> None:
     EPISODES_PATH.write_text(json.dumps(episodes, indent=2, ensure_ascii=False), encoding="utf-8")
     STATE_PATH.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nBatch complete: {produced}/{len(batch)} Shorts passed QA.", flush=True)
+    if batch and produced == 0:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
