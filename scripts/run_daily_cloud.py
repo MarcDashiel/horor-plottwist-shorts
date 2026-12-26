@@ -28,7 +28,13 @@ STATE_PATH = ROOT / "data" / "state.json"
 EPISODES_PATH = ROOT / "data" / "episodes.json"
 OUTPUT_DIR = ROOT / "output"
 
-PUBLISH_SLOTS_GMT8 = ["12:00:00+08:00", "19:00:00+08:00", "09:00:00+08:00", "21:00:00+08:00"]
+# Exact tomorrow GMT+8 slots matching the Master File (09:00, 13:00, 17:00, 21:00 +08:00)
+PUBLISH_SLOTS_GMT8 = [
+    "09:00:00+08:00",
+    "13:00:00+08:00",
+    "17:00:00+08:00",
+    "21:00:00+08:00",
+]
 
 
 def _resolve_ffmpeg() -> str:

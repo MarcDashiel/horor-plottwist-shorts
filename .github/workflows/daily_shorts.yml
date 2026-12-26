@@ -2,21 +2,13 @@ name: Daily Horor Plot Twist Shorts (100% Laptop-Free)
 
 on:
   schedule:
-    - cron: "0 9 * * *"  # 17:00 GMT+8 daily
+    - cron: "0 9 * * *"  # 17:00 GMT+8 daily (matches master file)
   workflow_dispatch:
     inputs:
       count:
-        description: "Number of Shorts to produce"
+        description: "Number of Shorts to produce & schedule (default: 2; max 4 for 09:00/13:00/17:00/21:00 GMT+8)"
         required: false
         default: "2"
-      video_backend:
-        description: "Video animation backend (hf_i2v | gemini_omni)"
-        required: false
-        default: "hf_i2v"
-      image_backend:
-        description: "Keyframe image backend (hf_free | gemini_paid)"
-        required: false
-        default: "hf_free"
 
 permissions:
   contents: write
@@ -33,7 +25,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install system dependencies (FFmpeg & fonts)
+      - name: Install system dependencies (FFmpeg & DejaVu fonts)
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
@@ -63,9 +55,6 @@ jobs:
       - name: Run daily multi-agent video pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          VIDEO_BACKEND: ${{ github.event.inputs.video_backend || 'hf_i2v' }}
-          IMAGE_BACKEND: ${{ github.event.inputs.image_backend || 'hf_free' }}
         run: |
           python -u scripts/run_daily_cloud.py --count ${{ github.event.inputs.count || '2' }}
 

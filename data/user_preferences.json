@@ -1,0 +1,41 @@
+{
+  "channel_style": "Indonesian Horror-to-Comedy Plot Twist 2D Cartoon Storytelling (KnoxClips-inspired bold outlines, 30 FPS articulated rig)",
+  "fixed_protagonists": {
+    "kota": "bimo",
+    "desa": "pak_slamet"
+  },
+  "ensemble_cast_rule": "Include 2 to 5 distinct interacting characters per story (never only 1 solo protagonist talking to camera). Desa cast: pak_slamet, kang_ujang, bu_yanti, pak_rt.",
+  "voice_rules": {
+    "narrator_voice": "Puck",
+    "ban_deep_sleepy_voices": true,
+    "distinct_voice_per_character": {
+      "narrator": "Puck",
+      "bu_yanti": "Aoede",
+      "kang_ujang": "Fenrir",
+      "pak_slamet": "Charon",
+      "pak_rt": "Gacrux",
+      "bimo": "Puck"
+    },
+    "lipsync_active_speaker_only": true
+  },
+  "story_rules": {
+    "language_style": "Super casual everyday spoken Indonesian (santuy, ngobrol tongkrongan/desa). STRICTLY NO formal textbook words or poetic monologue.",
+    "target_duration_sec": [65, 110],
+    "living_action_arc": "Start with a concrete daily activity (ngopi di warung, ngetik tugas di laptop, ronda), move across varied locations (sawah, sungai, jembatan, kebun pisang, pos ronda, lorong), build genuine slow-burn horror, snap into a deadpan hilarious twist."
+  },
+  "animation_rules": {
+    "calm_focused_eyes": "No excessive left-right wiper pupil movement; gaze steadily at speaker or focus object.",
+    "smooth_natural_expressions": "Curved eyebrows, relaxed listening smiles, no robotic 44Hz jitter, clean forehead facepalm.",
+    "exact_word_info_sync": "Mandatory gemini-transcribe-1 word_info millisecond alignment with auto-wrap subtitles (zero clipping, zero racing)."
+  },
+  "upload_schedule_gmt8": {
+    "github_actions_cron_utc": "0 9 * * *",
+    "github_actions_local_time": "17:00 GMT+8",
+    "youtube_publish_slots_gmt8": [
+      "09:00:00+08:00",
+      "13:00:00+08:00",
+      "17:00:00+08:00",
+      "21:00:00+08:00"
+    ]
+  }
+}

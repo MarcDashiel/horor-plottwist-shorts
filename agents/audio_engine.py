@@ -85,9 +85,14 @@ def _synthesize_turn(text: str, voice: str, style: str, max_retries: int = 2) ->
                         return base64.b64decode(b64), model_name
                     raise RuntimeError("TTS returned 200 without audio payload")
                 err_txt = resp.text[:180]
-                if resp.status_code == 429 and "per day" in err_txt.lower():
-                    last_err = RuntimeError(f"HTTP 429 daily limit on {model_name}")
-                    break  # Skip straight to fallback model
+                if resp.status_code == 429:
+                    if "per day" in err_txt.lower():
+                        last_err = RuntimeError(f"HTTP 429 daily limit on {model_name}")
+                        break
+                    # Respect Free Tier 3 RPM pacing cleanly on GitHub Actions
+                    print(f"[audio_engine] {model_name} RPM limit hit; waiting 22s...", flush=True)
+                    time.sleep(22.0)
+                    continue
                 raise RuntimeError(f"HTTP {resp.status_code}: {err_txt}")
             except Exception as exc:
                 last_err = exc
@@ -190,6 +195,9 @@ def generate_episode_voiceover(storyboard: dict[str, Any], work_dir: Path) -> di
         )
         cursor_sec += dur + pad_sec
         print(f"[audio_engine] Shot {idx:02d} ({speaker} -> {voice}): {dur:.2f}s", flush=True)
+        # Gentle RPM pacer for Free Tier multi-character TTS stability on GitHub Actions
+        if idx < len(storyboard["shots"]):
+            time.sleep(6.0)
 
     full_wav = audio_dir / "vo_full.wav"
     total_dur = _write_wav(full_wav, bytes(all_frames), ch, sw, fr)
