@@ -1,4 +1,4 @@
-"""Story Director Agent: Indonesian Horror-to-Comedy Plot Twist 4-Act Storyboard."""
+"""Story Director v4: Genuine 60-75s Slow-Burn Indonesian Psychological Horror -> Deadpan Comedy Twist."""
 
 from __future__ import annotations
 
@@ -14,6 +14,45 @@ BIBLE_PATH = ROOT / "assets" / "protagonist" / "character_bible.json"
 EPISODES_PATH = ROOT / "data" / "episodes.json"
 STATE_PATH = ROOT / "data" / "state.json"
 RECIPES_PATH = ROOT / "data" / "winning_recipes.json"
+
+ALLOWED_SCENES = [
+    "kost_bedroom_dark",
+    "kost_window_closeup",
+    "kost_exterior_rain",
+    "kost_corridor_flicker",
+    "kost_curtain_reveal",
+    "village_banana_grove",
+    "village_porch_night",
+    "village_well_backyard",
+    "village_pos_ronda",
+    "twist_cat_clothesline",
+    "twist_bright_reveal",
+]
+
+ALLOWED_ACTIONS = [
+    "idle_nervous",
+    "look_around_scared",
+    "walk_cautious",
+    "shine_flashlight",
+    "tremble_sweat",
+    "reach_curtain",
+    "yank_curtain",
+    "recoil_terrified",
+    "stare_frozen",
+    "deadpan_facepalm",
+    "sigh_relieved",
+]
+
+ALLOWED_CAMERAS = [
+    "wide_establishing",
+    "medium_shot",
+    "closeup_face",
+    "extreme_closeup_eyes",
+    "over_the_shoulder",
+    "dutch_tilt_tension",
+    "low_angle_dread",
+    "reveal_snap_zoom",
+]
 
 
 def load_character_bible() -> dict[str, Any]:
@@ -47,22 +86,23 @@ def auto_refill_stories(min_pending: int = 5) -> list[dict[str, Any]]:
             f"twist_style={top_recipe.get('twist_archetype')}) with BRAND-NEW locations and punchlines!"
         )
 
-    prompt = f"""Kamu adalah Creative Director kanal animasi YouTube Shorts & TikTok Indonesia bergenre HOROR -> PLOT TWIST KOMEDI NGAKAK.
-Buat {needed} ide episode BARU yang 100% original, bergantian antara latar `kota` (karakter tetap: `bimo`, cowok muda anak kos/pekerja) dan latar `desa` (karakter tetap: `pak_slamet`, bapak-bapak tua desa pakai peci, sarung, senter).
+    prompt = f"""Kamu adalah penulis cerita horor-komedi terbaik di Indonesia (sekelas thread horor viral Twitter/X yang mencekam tapi ending-nya deadpan ngakak).
+Buat {needed} ide episode BARU yang 100% original, bergantian antara latar `kota` (karakter tetap: `bimo`) dan latar `desa` (karakter tetap: `pak_slamet`).
 {streak_hint}
 
 Aturan WAJIB:
 1. JANGAN mengulang slug berikut: {sorted(list(used_slugs))[-25:]}
-2. Setiap ide harus punya suasana horor Indonesia yang relatable, pelan-pelan mencekam, lalu berakhir dengan plot twist absurd khas Indonesia yang BIKIN NGAKAK dan UNEXPECTED.
-3. Kembalikan HANYA JSON array valid dengan format:
+2. Horornya HARUS terasa nyata, psikologis, sunyi, dan masuk akal dulu (bukan kartun klise).
+3. Ending plot twist-nya HARUS cerdas, masuk akal kalau dipikir ulang, deadpan, dan bikin ngakak (BUKAN humor garing/cringe).
+4. Kembalikan HANYA JSON array valid:
 [
   {{
-    "slug": "slug-unik-bahasa-indonesia",
+    "slug": "slug-unik",
     "setting_type": "kota" atau "desa",
-    "protagonist": "bimo" (jika kota) atau "pak_slamet" (jika desa),
+    "protagonist": "bimo" atau "pak_slamet",
     "location_theme": "lokasi spesifik",
-    "horror_trope": "elemen horor yang dibangun",
-    "twist_premise": "plot twist lucu tak terduga",
+    "horror_trope": "fenomena horor mencekam yang realistis",
+    "twist_premise": "plot twist cerdas & bikin ngakak",
     "status": "pending"
   }}
 ]"""
@@ -92,51 +132,64 @@ Aturan WAJIB:
 
 
 def build_episode_storyboard(episode_seed: dict[str, Any]) -> dict[str, Any]:
-    """Generate a tight 30-50s 4-Act Indonesian horror-to-comedy script & 10-shot visual storyboard."""
+    """Generate a rich 60-75s (170-210 words, 14 shots) chilling horror -> deadpan comedy storyboard."""
     bible = load_character_bible()
     setting_type = episode_seed.get("setting_type", "kota")
     protagonist = bible["protagonists"][setting_type]
 
-    prompt = f"""Kamu adalah Sutradara & Penulis Naskah Animasi Shorts Indonesia terbaik.
-Tulis naskah dan storyboard 10 shot untuk episode berikut:
+    prompt = f"""Kamu adalah Penulis Naskah & Sutradara Horor Psikologis Indonesia (gaya penceritaan serius seperti podcast horor Lentera Malam / Kisah Tanah Jawa yang bikin bulu kuduk berdiri — BUKAN gaya anak-anak/cringe), namun di 12 detik terakhir berbelok tajam jadi plot twist deadpan komedi yang cerdas dan tak terduga.
+
+DETAIL EPISODE:
 - Latar: {setting_type.upper()} — {episode_seed['location_theme']}
 - Karakter Utama Tetap: {protagonist['name']} ({protagonist['role']})
-- Horor yang dibangun: {episode_seed['horror_trope']}
-- Ending Plot Twist Kocak: {episode_seed['twist_premise']}
+- Teror Horor: {episode_seed['horror_trope']}
+- Plot Twist Akhir: {episode_seed['twist_premise']}
 
-ATURAN RETENSI & NARASI (WAJIB):
-1. Bahasa Indonesia lisan sehari-hari yang SUPER NATURAL, mengalir, merinding di awal, lalu nyelekit kocak di akhir. BUKAN bahasa baku/kaku!
-2. Total durasi target 32–48 detik (sekitar 85–125 kata). JANGAN bertele-tele dan JANGAN ada outro "jangan lupa subscribe/cek profil".
-3. Shot 1 (0–2.5 detik, Cold-Open Hook): Langsung masuk ke momen visual paling aneh/mencekam (harus bikin penonton berhenti scroll BAHKAN TANPA SUARA).
-4. Shot 2–8 (Slow-Burn Horror): Bangun ketegangan pelan-pelan dengan Rule of Three. Latar tempat & sudut kamera WAJIB BERVARIASI tiap shot (jangan statis di satu ruangan/sudut!).
-5. Shot 9 (Plot Twist Reveal): Hard cut! Suasana berubah terang/kocak, twist absurd terungkap.
-6. Shot 10 (Punchline Reaction): Reaksi wajah deadpan/facepalm {protagonist['name']} + kalimat penutup singkat yang bikin ngakak, lalu langsung selesai.
-7. Pada `narration`, boleh pakai inline tag vokal bahasa Inggris HANYA `<short pause>`, `<long pause>`, `<breath>`, `<gasp>`, `<chuckle>`, `<laugh>`. DILARANG keras menaruh `[sfx]` atau `(catatan)` di dalam `narration`.
+ATURAN KUALITAS CERITA (WAJIB DIPATUHI 100%):
+1. **DURASI MINIMAL 60–80 DETIK:** Tulis TOTAL **125 sampai 155 kata** bahasa Indonesia lisan yang hidup, mengalir, dan natural, terbagi rapi ke dalam **14 shot** (rata-rata 9–12 kata per shot — dengan intonasi horor pelan dan jeda tegang, ini pas berdurasi 62–78 detik). JANGAN terlalu pendek dan JANGAN bertele-tele!
+2. **DILARANG KERAS CRINGE / KLISE:**
+   - DILARANG menulis kata-kata murahan seperti: "jeng jeng", "eh anying", "hii serem", "jangan-jangan arwah penasaran", "taraaa", "halo guys", "subscribe", atau "cek profil".
+   - Buat ketegangan horornya **SERIUS, SUNYI, DETAIL, dan BIKIN MERINDING BENERAN** selama 11 shot pertama (sekitar 50–55 detik): sebutkan jam spesifik (misal jam 02.17 pagi), detail sensorik (suara hujan di seng, bau lembap, lampu lorong berkedip, irama ketukan yang tidak manusiawi, bayangan bergerak saat napas ditahan, bulu kuduk berdiri, jantung berdegup keras).
+   - Gunakan sudut pandang orang ketiga yang intim dan sinematik tentang {protagonist['name']}, sehingga penonton merasa ikut berada di ruangan yang sama.
+3. **STRUKTUR 14 SHOT:**
+   - **Shot 1 (Cold-Open Hook — Sound-Off Visual Shock):** Langsung lempar penonton ke detik paling aneh dan bikin merinding tanpa basa-basi.
+   - **Shot 2–4 (Membangun Atmosfer Lokal & Keresahan):** Perlihatkan kondisi lokasi yang sunyi, sepi, dan mustahil ada orang di sana.
+   - **Shot 5–9 (Eskalasi Horor Pelan-Pelan — Rule of Three):** Teror makin intens: suara makin dekat → bayangan terlihat jelas di balik kaca/kabut → lampu berkedip → napas {protagonist['name']} memburu dan keringat dingin menetes.
+   - **Shot 10–11 (Puncak Ketegangan / False Climax):** {protagonist['name']} memberanikan diri melangkah mendekat, tangannya gemetar memegang gorden/senter, menahan napas, menarik kuat-kuat... (ketegangan 100% memuncak!).
+   - **Shot 12–13 (The Deadpan Plot Twist Reveal — phase="comedy"):** Hening sejenak, lalu realitas absurd yang super relatable terungkap dengan penyampaian santai/deadpan (bukan teriak-teriak alay!).
+   - **Shot 14 (Deadpan Punchline & Hard Cut — phase="comedy"):** Reaksi pasrah / facepalm {protagonist['name']} + 1 kalimat penutup nyelekit yang bikin penonton langsung ngakak & replay, lalu SELESAI.
+4. **VARIASI LATAR & AKSI:** Setiap shot WAJIB mengganti `scene_id`, `camera_angle`, atau `character_action` agar visual selalu dinamis dan hidup (tidak statis di satu tempat/sudut!).
+5. Pada `narration`, boleh pakai inline tag vokal HANYA `<short pause>`, `<long pause>`, `<breath>`, `<gasp>`, `<sigh>`, `<chuckle>`. DILARANG ada `[kurung siku]` atau `(tanda kurung)` di `narration`.
 
-Kembalikan HANYA JSON object valid dengan struktur:
+PILIHAN `scene_id` WAJIB DARI DAFTAR INI: {ALLOWED_SCENES}
+PILIHAN `character_action` WAJIB DARI DAFTAR INI: {ALLOWED_ACTIONS}
+PILIHAN `camera_angle` WAJIB DARI DAFTAR INI: {ALLOWED_CAMERAS}
+
+Kembalikan HANYA JSON object valid:
 {{
   "slug": "{episode_seed['slug']}",
   "setting_type": "{setting_type}",
   "protagonist_id": "{protagonist['id']}",
   "protagonist_name": "{protagonist['name']}",
-  "title": "Judul pendek bikin penasaran + 3 hashtag (#hororkomedi #plottwist #animasi)",
-  "description": "Deskripsi singkat 2 kalimat bahasa Indonesia + hashtag",
+  "title": "Judul pendek horor bikin penasaran + 3 hashtag (#hororkomedi #plottwist #animasi)",
+  "description": "Deskripsi singkat 2 kalimat + hashtag",
   "horror_trope": "{episode_seed['horror_trope']}",
-  "twist_archetype": "kategori singkat twist (misal: kucing-oren / tetangga-random / salah-paham-teknologi)",
+  "twist_archetype": "kategori singkat twist",
+  "twist_prop": "cat_clothesline | banner_ghost | gallon_ob | phone_sinetron | face_mask_neighbor | sleeping_rt",
   "shots": [
     {{
       "shot_id": 1,
       "act": "hook" | "setup" | "escalation" | "climax" | "twist" | "punchline",
       "phase": "horror" | "comedy",
-      "narration": "Kalimat narasi bahasa Indonesia natural untuk shot ini",
-      "tts_style": "arahan emosi singkat bahasa Inggris untuk TTS (misal: whispered urgently, tense)",
-      "location": "lokasi spesifik yang jelas berbeda/bergeser dari shot sebelumnya",
-      "camera_angle": "wide establishing | over-the-shoulder | dutch-angle closeup | flashlight POV | low-angle silhouette | extreme closeup | medium reaction",
-      "lighting_mood": "cold moonlit horror blue-indigo shadows | dim flickering lamp | sudden warm bright comedy daylight",
-      "character_expression": "terrified wide-eyed | nervous squinting | frozen panic | deadpan facepalm",
-      "scene_prompt": "Detailed English 2D cartoon scene description featuring {protagonist['name']} in this exact location, pose, expression, and lighting. Bold black outlines, expressive cartoon style.",
-      "motion_prompt": "Concise English I2V motion prompt describing fluid movement (e.g. eyes darting nervously, flashlight beam trembling, shadow creeping across wall, camera slowly pushing in).",
-      "sfx_cue": "none | knock_3x | door_creak | footsteps | heartbeat | eerie_riser | gasp_sting | vinyl_scratch | comedic_boing | cat_meow | bruh_boom"
+      "narration": "Kalimat narasi natural 12-18 kata bahasa Indonesia",
+      "scene_id": "salah satu dari ALLOWED_SCENES",
+      "camera_angle": "salah satu dari ALLOWED_CAMERAS",
+      "character_action": "salah satu dari ALLOWED_ACTIONS",
+      "character_visible": true,
+      "has_shadow_entity": false,
+      "lightning_flash": false,
+      "rain_intensity": 0.6,
+      "sfx_cue": "none | knock_3x | door_creak | footsteps | heartbeat | eerie_riser | thunder_crack | vinyl_scratch | comedic_boing | cat_meow | bruh_boom"
     }}
   ]
 }}"""
@@ -147,4 +200,14 @@ Kembalikan HANYA JSON object valid dengan struktur:
     storyboard["protagonist_ref_image"] = protagonist["ref_image"]
     storyboard["protagonist_visual_prompt"] = protagonist["visual_prompt"]
     storyboard["style_dna"] = bible["style_dna"]
+
+    # Sanitize shot enum values safely
+    for s in storyboard.get("shots", []):
+        if s.get("scene_id") not in ALLOWED_SCENES:
+            s["scene_id"] = "kost_bedroom_dark" if setting_type == "kota" else "village_porch_night"
+        if s.get("character_action") not in ALLOWED_ACTIONS:
+            s["character_action"] = "idle_nervous" if s.get("phase") == "horror" else "deadpan_facepalm"
+        if s.get("camera_angle") not in ALLOWED_CAMERAS:
+            s["camera_angle"] = "medium_shot"
+
     return storyboard

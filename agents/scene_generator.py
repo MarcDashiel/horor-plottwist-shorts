@@ -116,28 +116,55 @@ def _generate_via_hf_gradio(prompt: str, ref_image: Path, out_path: Path) -> boo
     return False
 
 
+def _generate_via_hf_inference(prompt: str, out_path: Path) -> bool:
+    """Free Hugging Face Serverless Inference API (separate quota from ZeroGPU Spaces)."""
+    hf_token = os.getenv("HF_TOKEN", "").strip()
+    if not hf_token:
+        return False
+    url = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
+    try:
+        resp = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {hf_token}", "Content-Type": "application/json"},
+            json={"inputs": prompt[:800]},
+            timeout=45,
+        )
+        if resp.status_code == 200 and len(resp.content) > 15_000:
+            out_path.write_bytes(resp.content)
+            _save_resized_9_16(out_path)
+            return True
+        print(f"[scene_generator] HF Inference status {resp.status_code}: {resp.text[:120]}")
+    except Exception as exc:
+        print(f"[scene_generator] HF Inference error: {exc}")
+    return False
+
+
 def _generate_via_pollinations(prompt: str, out_path: Path, seed: int) -> bool:
-    """Zero-auth free cloud fallback via Pollinations FLUX endpoint."""
-    encoded = urllib.parse.quote(prompt, safe="")
-    url = (
-        f"https://image.pollinations.ai/prompt/{encoded}"
-        f"?width=720&height=1280&model=flux&nologo=true&seed={seed}"
-    )
-    for attempt in range(3):
-        try:
-            resp = requests.get(url, timeout=90)
-            if resp.status_code == 200 and len(resp.content) > 15_000:
-                out_path.write_bytes(resp.content)
-                _save_resized_9_16(out_path)
-                return True
-        except Exception as exc:
-            print(f"[scene_generator] Pollinations attempt {attempt + 1} error: {exc}")
-        time.sleep(2.5 * (attempt + 1))
+    """Zero-auth free cloud fallback via Pollinations endpoint."""
+    short_prompt = prompt[:500]
+    encoded = urllib.parse.quote(short_prompt, safe="")
+    for model in ("flux", "turbo"):
+        url = (
+            f"https://image.pollinations.ai/prompt/{encoded}"
+            f"?width=720&height=1280&model={model}&nologo=true&seed={seed}"
+        )
+        for attempt in range(2):
+            try:
+                resp = requests.get(url, timeout=35)
+                if resp.status_code == 200 and len(resp.content) > 15_000:
+                    out_path.write_bytes(resp.content)
+                    _save_resized_9_16(out_path)
+                    time.sleep(2.0)
+                    return True
+                print(f"[scene_generator] Pollinations({model}) status {resp.status_code}")
+            except Exception as exc:
+                print(f"[scene_generator] Pollinations({model}) error: {exc}")
+            time.sleep(2.0)
     return False
 
 
 def generate_episode_keyframes(storyboard: dict[str, Any], work_dir: Path) -> list[Path]:
-    """Generate one distinct 9:16 2D cartoon keyframe per shot."""
+    """Generate one distinct 9:16 2D cartoon keyframe per shot (resumable)."""
     frames_dir = work_dir / "keyframes"
     frames_dir.mkdir(parents=True, exist_ok=True)
 
@@ -146,9 +173,16 @@ def generate_episode_keyframes(storyboard: dict[str, Any], work_dir: Path) -> li
     style_dna = storyboard["style_dna"]
     char_dna = storyboard["protagonist_visual_prompt"]
 
+    hf_exhausted = False
     paths: list[Path] = []
     for idx, shot in enumerate(storyboard["shots"], start=1):
         out_path = frames_dir / f"shot_{idx:02d}.png"
+        if out_path.exists() and out_path.stat().st_size > 15_000:
+            shot["keyframe_path"] = str(out_path)
+            paths.append(out_path)
+            print(f"[scene_generator] Shot {idx}/{len(storyboard['shots'])} cached -> {out_path.name}")
+            continue
+
         full_prompt = (
             f"{style_dna} Vertical 9:16 frame, single scene (no split panels, no text, no captions). "
             f"Main character: {char_dna}. "
@@ -161,7 +195,11 @@ def generate_episode_keyframes(storyboard: dict[str, Any], work_dir: Path) -> li
         if backend == "gemini_paid":
             ok = _generate_via_gemini_paid(full_prompt, ref_image, out_path)
         if not ok:
+            ok = _generate_via_hf_inference(full_prompt, out_path)
+        if not ok and not hf_exhausted:
             ok = _generate_via_hf_gradio(full_prompt, ref_image, out_path)
+            if not ok:
+                hf_exhausted = True
         if not ok:
             ok = _generate_via_pollinations(full_prompt, out_path, seed=1000 + idx * 37)
         if not ok:

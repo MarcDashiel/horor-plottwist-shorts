@@ -1,4 +1,4 @@
-"""2-Pass Expressive Indonesian Voiceover Engine (Gemini 3.8 Flash TTS, NEVER Edge-TTS)."""
+"""2-Pass Expressive Indonesian Voiceover Engine (Gemini 3.8 Flash TTS with Hard HTTP Timeout)."""
 
 from __future__ import annotations
 
@@ -9,12 +9,26 @@ import wave
 from pathlib import Path
 from typing import Any
 
-from agents.gemini_client import get_client
+import requests
+
+from agents.gemini_client import get_gemini_api_key
 
 TTS_MODEL_CHAIN = [
     "gemini-3.8-flash-tts",
     "gemini-3.8-flash-lite-tts",
 ]
+
+
+def _extract_audio_b64(payload: dict[str, Any]) -> str | None:
+    # Supports both interactions outputs[] and steps[].content[] REST response shapes
+    for out in payload.get("outputs") or []:
+        if out.get("type") == "audio" and out.get("data"):
+            return str(out["data"])
+    for step in payload.get("steps") or []:
+        for item in step.get("content") or []:
+            if item.get("type") == "audio" and item.get("data"):
+                return str(item["data"])
+    return None
 
 
 def _synthesize_pass(
@@ -23,42 +37,57 @@ def _synthesize_pass(
     style: str,
     max_retries: int = 2,
 ) -> tuple[bytes, str]:
-    """Call Gemini 3.8 TTS via Interactions API and return raw WAV bytes + model used."""
-    client = get_client()
+    """Call Gemini 3.8 TTS REST endpoint with a strict 65s HTTP timeout + automatic fallback."""
+    api_key = get_gemini_api_key()
+    url = "https://generativelanguage.googleapis.com/v1beta/interactions"
     last_err: Exception | None = None
 
     for model_name in TTS_MODEL_CHAIN:
         for attempt in range(max_retries):
             try:
-                interaction = client.interactions.create(
-                    model=model_name,
-                    input=text,
-                    generation_config={
-                        "response_modalities": ["AUDIO"],
-                        "speech_config": {
-                            "voice_config": {
-                                "prebuilt_voice_config": {"voice_name": voice}
-                            },
-                            "language_code": "id-ID",
-                        },
-                        "speech_metadata": {"style": style},
+                body = {
+                    "model": model_name,
+                    "input": [
+                        {
+                            "type": "user_input",
+                            "content": [
+                                {
+                                    "type": "text",
+                                    "text": text,
+                                    "annotations": [
+                                        {
+                                            "type": "speech_metadata",
+                                            "style": style,
+                                        }
+                                    ],
+                                }
+                            ],
+                        }
+                    ],
+                    "response_format": {"type": "audio"},
+                    "generation_config": {
+                        "speech_config": [{"voice": voice}],
                     },
+                }
+                resp = requests.post(
+                    url,
+                    headers={
+                        "x-goog-api-key": api_key,
+                        "Content-Type": "application/json",
+                    },
+                    json=body,
+                    timeout=65,
                 )
-                for out in getattr(interaction, "outputs", []) or []:
-                    if getattr(out, "type", "") == "audio" and getattr(out, "data", None):
-                        raw = (
-                            base64.b64decode(out.data)
-                            if isinstance(out.data, str)
-                            else bytes(out.data)
-                        )
-                        return raw, model_name
+                if resp.status_code == 200:
+                    b64 = _extract_audio_b64(resp.json())
+                    if b64:
+                        return base64.b64decode(b64), model_name
+                    raise RuntimeError("TTS returned 200 without audio payload")
+                raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:200]}")
             except Exception as exc:
                 last_err = exc
-                msg = str(exc).lower()
-                if any(k in msg for k in ("429", "503", "quota", "unavailable")):
-                    time.sleep(2.5 * (attempt + 1))
-                    continue
-                break
+                print(f"[audio_engine] {model_name} attempt {attempt + 1} failed: {exc}", flush=True)
+                time.sleep(2.0 * (attempt + 1))
 
     raise RuntimeError(
         f"Gemini 3.8 TTS failed across all models (aborting, NEVER falling back to Edge-TTS): {last_err}"
@@ -83,7 +112,7 @@ def _write_wav(path: Path, frames: bytes, channels: int, sampwidth: int, framera
 
 
 def generate_episode_voiceover(storyboard: dict[str, Any], work_dir: Path) -> dict[str, Any]:
-    """Synthesize 2-pass emotional arc: Horror Build-up + 0.25s suspense gap + Comedy Twist."""
+    """Synthesize 2-pass emotional arc: Horror Build-up + 0.30s suspense gap + Comedy Twist."""
     audio_dir = work_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
 
@@ -97,28 +126,25 @@ def generate_episode_voiceover(storyboard: dict[str, Any], work_dir: Path) -> di
     if not horror_text or not comedy_text:
         raise RuntimeError("Storyboard must contain both horror and comedy narration beats.")
 
-    # Pass 1: Slow-burn eerie Indonesian horror storytelling
     horror_raw, model_1 = _synthesize_pass(
         text=horror_text,
         voice=voice,
-        style="slow, eerie, suspenseful Indonesian storytelling, whispered dread building to tense panic",
+        style="quiet, eerie, serious Indonesian horror storytelling, slow suspenseful pacing building to dread",
     )
     h_frames, ch, sw, fr = _pcm_or_wav_to_frames(horror_raw)
     horror_wav = audio_dir / "vo_horror.wav"
     horror_dur = _write_wav(horror_wav, h_frames, ch, sw, fr)
 
-    # Pass 2: Sudden casual deadpan comedic Indonesian plot twist
     comedy_raw, model_2 = _synthesize_pass(
         text=comedy_text,
         voice=voice,
-        style="suddenly casual, deadpan humorous, playful relieved Indonesian conversational tone",
+        style="suddenly relaxed, deadpan humorous, dry conversational Indonesian comedy delivery",
     )
     c_frames, c_ch, c_sw, c_fr = _pcm_or_wav_to_frames(comedy_raw)
     comedy_wav = audio_dir / "vo_comedy.wav"
     comedy_dur = _write_wav(comedy_wav, c_frames, c_ch, c_sw, c_fr)
 
-    # Stitch with intentional 0.25s dead-silence comedic beat before the twist
-    gap_sec = 0.25
+    gap_sec = 0.30
     gap_frames = b"\x00" * int(gap_sec * fr * ch * sw)
     full_wav = audio_dir / "vo_full.wav"
     total_dur = _write_wav(full_wav, h_frames + gap_frames + c_frames, ch, sw, fr)

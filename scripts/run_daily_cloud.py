@@ -1,4 +1,4 @@
-"""100% Laptop-Free Daily Cloud Orchestrator for Horor Plot Twist Shorts."""
+"""100% Laptop-Free Daily Cloud Orchestrator for Horor Plot Twist Shorts (v4 30fps Rig Engine)."""
 
 from __future__ import annotations
 
@@ -17,11 +17,10 @@ from agents.align_captions import align_voiceover_and_captions
 from agents.audio_engine import generate_episode_voiceover
 from agents.performance_tracker import sync_youtube_performance
 from agents.qa_checker import run_qa_gate
-from agents.scene_generator import generate_episode_keyframes
+from agents.rig_engine_2d import render_animated_episode
 from agents.sound_designer import build_mixed_audio
 from agents.story_director import auto_refill_stories, build_episode_storyboard
 from agents.tiktok_uploader import upload_tiktok_draft
-from agents.video_animator import animate_episode_shots
 from agents.video_composer import compose_final_short
 from agents.youtube_uploader import upload_youtube_short
 
@@ -29,7 +28,6 @@ STATE_PATH = ROOT / "data" / "state.json"
 EPISODES_PATH = ROOT / "data" / "episodes.json"
 OUTPUT_DIR = ROOT / "output"
 
-# Tomorrow's GMT+8 publish slots (quality-first 2 Shorts/day)
 PUBLISH_SLOTS_GMT8 = ["12:00:00+08:00", "19:00:00+08:00", "09:00:00+08:00", "21:00:00+08:00"]
 
 
@@ -60,37 +58,44 @@ def run_single_episode(
     work_dir.mkdir(parents=True, exist_ok=True)
     ffmpeg_bin = _resolve_ffmpeg()
 
-    print(f"\n=== [1/8] Story Director: {slug} ({episode_seed['setting_type'].upper()}) ===")
+    print(f"\n=== [1/7] Story Director (60-75s Chilling Horror -> Deadpan Twist): {slug} ({episode_seed['setting_type'].upper()}) ===", flush=True)
     storyboard = build_episode_storyboard(episode_seed)
     (work_dir / "storyboard.json").write_text(
         json.dumps(storyboard, indent=2, ensure_ascii=False), encoding="utf-8"
     )
 
-    print("=== [2/8] 2-Pass Expressive Voiceover (Gemini 3.8 TTS) ===")
+    print("=== [2/7] 2-Pass Expressive Voiceover (Gemini 3.8 TTS) ===", flush=True)
     vo_meta = generate_episode_voiceover(storyboard, work_dir)
+    print(f"[audio_engine] Total VO duration: {vo_meta['total_duration']:.1f}s (twist @ {vo_meta['twist_timestamp']:.1f}s)", flush=True)
 
-    print("=== [3/8] Exact Word-Timestamp Alignment (gemini-transcribe-1) ===")
+    print("=== [3/7] Exact Word-Timestamp Alignment (gemini-transcribe-1) ===", flush=True)
     alignment = align_voiceover_and_captions(storyboard, vo_meta)
 
-    print("=== [4/8] Locked-Character Scene Keyframes ===")
-    generate_episode_keyframes(storyboard, work_dir)
+    print("=== [4/7] True 30fps 2D Rigged Animation Engine (Moving Body, Hands, Eyes, Lip-Sync) ===", flush=True)
+    raw_mp4 = work_dir / "animated_raw.mp4"
+    anim_stats = render_animated_episode(
+        storyboard=storyboard,
+        vo_full_path=Path(vo_meta["vo_full_path"]),
+        out_raw_mp4=raw_mp4,
+        ffmpeg_bin=ffmpeg_bin,
+    )
 
-    print("=== [5/8] Fluid Cloud AI Video Animation (I2V) ===")
-    anim_stats = animate_episode_shots(storyboard, work_dir, ffmpeg_bin=ffmpeg_bin)
+    print("=== [5/7] Cinematic Horror -> Comedy Soundscape & Shot SFX ===", flush=True)
+    mixed_audio = build_mixed_audio(storyboard, vo_meta, work_dir, ffmpeg_bin=ffmpeg_bin)
 
-    print("=== [6/8] 2-Phase Horror -> Comedy Soundscape ===")
-    mixed_audio = build_mixed_audio(vo_meta, work_dir, ffmpeg_bin=ffmpeg_bin)
-
-    print("=== [7/8] Audio-First Video Composition + Viral Pop Subtitles ===")
+    print("=== [6/7] Burn Synchronized Viral Subtitles & Mux Final MP4 ===", flush=True)
     final_mp4 = work_dir / f"{slug}.mp4"
-    compose_final_short(storyboard, alignment, mixed_audio, final_mp4, work_dir, ffmpeg_bin=ffmpeg_bin)
+    compose_final_short(raw_mp4, alignment, mixed_audio, final_mp4, work_dir, ffmpeg_bin=ffmpeg_bin)
 
-    print("=== [8/8] Mandatory Multimodal QA Gate ===")
+    print("=== [7/7] Mandatory Strict Multimodal QA Gate ===", flush=True)
     qa = run_qa_gate(final_mp4, storyboard, vo_meta, alignment, anim_stats, work_dir, ffmpeg_bin=ffmpeg_bin)
     (work_dir / "qa_report.json").write_text(
         json.dumps(qa, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print(f"[QA] Verdict: {qa['verdict']} | Motion={qa['motion_energy']} | Distinct={qa['distinct_shots']}")
+    print(
+        f"[QA] Verdict: {qa['verdict']} | Dur={qa['duration_sec']}s | Motion={qa['motion_energy']} | Distinct={qa['distinct_compositions']}",
+        flush=True,
+    )
     if qa["verdict"] != "PASS":
         raise RuntimeError(f"QA Gate BLOCKED upload for {slug}: {qa['reasons']}")
 
@@ -107,18 +112,18 @@ def run_single_episode(
                 tags=["hororkomedi", "plottwist", "animasi", "shorts", storyboard["protagonist_name"].lower()],
                 publish_at_iso=publish_at,
             )
-            print(f"[YouTube] Scheduled {yt_id} for {publish_at}")
+            print(f"[YouTube] Scheduled {yt_id} for {publish_at}", flush=True)
         else:
-            print("[YouTube] secrets/youtube_token.json not found; skipping YouTube upload.")
+            print("[YouTube] secrets/youtube_token.json not found; skipping YouTube upload.", flush=True)
 
         if (ROOT / "secrets" / "tiktok_credentials.json").exists():
             try:
                 tt_id = upload_tiktok_draft(final_mp4)
-                print(f"[TikTok] Uploaded draft publish_id={tt_id}")
+                print(f"[TikTok] Uploaded draft publish_id={tt_id}", flush=True)
             except Exception as exc:
-                print(f"[TikTok] Upload warning (non-fatal): {exc}")
+                print(f"[TikTok] Upload warning (non-fatal): {exc}", flush=True)
         else:
-            print("[TikTok] secrets/tiktok_credentials.json not found; skipping TikTok upload.")
+            print("[TikTok] secrets/tiktok_credentials.json not found; skipping TikTok upload.", flush=True)
 
     return {
         "slug": slug,
@@ -139,10 +144,8 @@ def main() -> None:
     parser.add_argument("--skip-upload", action="store_true", help="Render & QA only without uploading")
     args = parser.parse_args()
 
-    # Sync YouTube Analytics & update Hit-Streak winning recipes
     sync_youtube_performance()
 
-    # Ensure episode queue always has >= 5 fresh kota/desa ideas
     episodes = auto_refill_stories(min_pending=5)
     state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     processed = set(state.get("processed_slugs", []))
@@ -161,13 +164,13 @@ def main() -> None:
             state["last_run_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
             produced += 1
         except Exception as exc:
-            print(f"[ERROR] Episode {ep['slug']} failed: {exc}")
+            print(f"[ERROR] Episode {ep['slug']} failed: {exc}", flush=True)
             ep["status"] = "failed"
             ep["last_error"] = str(exc)
 
     EPISODES_PATH.write_text(json.dumps(episodes, indent=2, ensure_ascii=False), encoding="utf-8")
     STATE_PATH.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\nBatch complete: {produced}/{len(batch)} Shorts passed QA.")
+    print(f"\nBatch complete: {produced}/{len(batch)} Shorts passed QA.", flush=True)
 
 
 if __name__ == "__main__":
