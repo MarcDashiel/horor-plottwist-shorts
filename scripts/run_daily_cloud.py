@@ -58,6 +58,7 @@ def run_single_episode(
     episode_seed: dict[str, Any],
     slot_index: int,
     skip_upload: bool = False,
+    publish_now: bool = False,
 ) -> dict[str, Any]:
     slug = episode_seed["slug"]
     work_dir = OUTPUT_DIR / slug
@@ -107,7 +108,7 @@ def run_single_episode(
 
     yt_id = None
     tt_id = None
-    publish_at = _tomorrow_slot_iso(slot_index)
+    publish_at = None if publish_now else _tomorrow_slot_iso(slot_index)
 
     if not skip_upload:
         if (ROOT / "secrets" / "youtube_token.json").exists():
@@ -118,7 +119,7 @@ def run_single_episode(
                 tags=["hororkomedi", "plottwist", "animasi", "shorts", storyboard["protagonist_name"].lower()],
                 publish_at_iso=publish_at,
             )
-            print(f"[YouTube] Scheduled {yt_id} for {publish_at}", flush=True)
+            print(f"[YouTube] Uploaded {yt_id} ({'PUBLIC NOW' if publish_now else f'scheduled for {publish_at}'})", flush=True)
         else:
             print("[YouTube] secrets/youtube_token.json not found; skipping YouTube upload.", flush=True)
 
@@ -148,6 +149,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--count", type=int, default=2, help="Number of Shorts to generate (default: 2)")
     parser.add_argument("--skip-upload", action="store_true", help="Render & QA only without uploading")
+    parser.add_argument("--publish-now", action="store_true", help="Publish publicly today instead of scheduling for tomorrow")
     args = parser.parse_args()
 
     sync_youtube_performance()
@@ -162,7 +164,12 @@ def main() -> None:
     produced = 0
     for idx, ep in enumerate(batch):
         try:
-            result = run_single_episode(ep, slot_index=idx, skip_upload=args.skip_upload)
+            result = run_single_episode(
+                ep,
+                slot_index=idx,
+                skip_upload=args.skip_upload,
+                publish_now=args.publish_now,
+            )
             ep["status"] = "done"
             state["processed_slugs"].append(ep["slug"])
             state["total_published"] = int(state.get("total_published", 0)) + 1
