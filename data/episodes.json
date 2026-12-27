@@ -6,7 +6,7 @@
     "location_theme": "Kamar kos lantai 3 tengah malam saat hujan gerimis",
     "horror_trope": "Suara ketukan pelan di kaca jendela lantai 3 padahal tidak ada balkon",
     "twist_premise": "Kucing oren tetangga nyangkut di jemuran sempak sambil menatap tajam",
-    "status": "pending"
+    "status": "done"
   },
   {
     "slug": "sosok-putih-di-kebun-pisang-malam-jumat",
@@ -15,7 +15,8 @@
     "location_theme": "Jalan setapak kebun pisang desa berkabut jam 11 malam",
     "horror_trope": "Sosok putih tinggi melambai-lambai di balik pohon pisang dengan suara desisan",
     "twist_premise": "Spanduk caleg lama yang sobek ketiup angin nyangkut di bambu",
-    "status": "pending"
+    "status": "failed",
+    "last_error": "Gemini 3.8 TTS failed for voice Fenrir (NEVER Edge-TTS): HTTP 429 daily limit on gemini-3.8-flash-tts"
   },
   {
     "slug": "langkah-kaki-di-lorong-kantor-lembur",

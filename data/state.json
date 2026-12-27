@@ -1,8 +1,22 @@
 {
-  "processed_slugs": [],
+  "processed_slugs": [
+    "ketukan-jendela-kos-lantai-tiga"
+  ],
   "used_settings": [],
   "used_twists": [],
-  "total_published": 0,
-  "last_run_utc": null,
-  "history": []
+  "total_published": 1,
+  "last_run_utc": "2026-12-27T06:14:11.878784+00:00",
+  "history": [
+    {
+      "slug": "ketukan-jendela-kos-lantai-tiga",
+      "setting_type": "kota",
+      "protagonist": "bimo",
+      "horror_trope": "Suara ketukan pelan di kaca jendela lantai 3 padahal tidak ada balkon",
+      "twist_archetype": "Kucing oren nyangkut di jemuran",
+      "youtube_id": "Q5x5f9lOEpk",
+      "tiktok_publish_id": null,
+      "publish_at": "2026-12-28T09:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/ketukan-jendela-kos-lantai-tiga/ketukan-jendela-kos-lantai-tiga.mp4"
+    }
+  ]
 }
