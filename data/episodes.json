@@ -25,7 +25,7 @@
     "location_theme": "Lorong kantor sepi lampu berkedip jam 10 malam saat lembur sendirian",
     "horror_trope": "Suara seretan berat dan nafas terengah-engah mendekat dari pantry gelap",
     "twist_premise": "OB kantor lagi nyeret galon air yang bocor sambil ngos-ngosan",
-    "status": "pending"
+    "status": "done"
   },
   {
     "slug": "suara-tangisan-dari-sumur-belakang-rumah",
@@ -34,7 +34,8 @@
     "location_theme": "Halaman belakang rumah tua di desa dekat sumur timba gelap",
     "horror_trope": "Suara rintihan sedih dan bayangan rambut panjang di pinggir sumur tengah malam",
     "twist_premise": "HP keponakan ketinggalan di pinggir sumur lagi muter sinetron azab volume maksimal",
-    "status": "pending"
+    "status": "failed",
+    "last_error": "QA Gate BLOCKED upload for suara-tangisan-dari-sumur-belakang-rumah: ['Frozen caption chunk (4.16s): pisang. Ceder. Kelihatan']"
   },
   {
     "slug": "penumpang-terakhir-lift-apartemen",
@@ -52,6 +53,60 @@
     "location_theme": "Pos ronda kayu ujung desa dekat pemakaman saat kabut tebal",
     "horror_trope": "Kentongan berbunyi sendiri dan sosok hitam duduk diam menunduk di pojok pos",
     "twist_premise": "Pak RT ketiduran habis makan sate kambing, kentongan kena ekor kambing lewat",
+    "status": "pending"
+  },
+  {
+    "slug": "orderan-misterius-drive-thru-subuh",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Restoran cepat saji 24 jam",
+    "horror_trope": "Pelanggan tanpa wajah di jendela pesanan",
+    "twist_premise": "Setannya ternyata cuma mau minta password Wi-Fi karena di alam barzah sinyalnya jelek banget buat mabar.",
+    "status": "pending"
+  },
+  {
+    "slug": "teror-orang-orangan-sawah-joget",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Sawah pinggir hutan",
+    "horror_trope": "Orang-orangan sawah yang berpindah tempat sendiri",
+    "twist_premise": "Ternyata itu warga desa yang lagi latihan TikTok pake kostum jerami biar nggak ketahuan istrinya pas lagi bolos ronda.",
+    "status": "pending"
+  },
+  {
+    "slug": "treadmill-jalan-sendiri-jam-dua",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Gym apartemen yang sepi",
+    "horror_trope": "Alat gym bergerak sendiri dan suara nafas tersengal",
+    "twist_premise": "Hantunya adalah 'ghost calorie' yang beneran pengen diet karena merasa keberatan beban dosa pas mau ditimbang.",
+    "status": "pending"
+  },
+  {
+    "slug": "hajatan-gaib-di-balai-desa",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Balai desa tua",
+    "horror_trope": "Suara gamelan pengiring pengantin di tengah malam",
+    "twist_premise": "Bukan hajatan setan, tapi Pak RT lagi nyoba sound system baru yang dia beli online tapi nggak tau cara matiin Bluetooth-nya.",
+    "status": "pending"
+  },
+  {
+    "slug": "kurir-paket-salah-alam",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Tangga darurat mall",
+    "horror_trope": "Kurir pucat yang bawa paket berbau kembang kantil",
+    "twist_premise": "Paketnya ternyata isi daster pesanan kuntilanak penunggu mall yang komplain karena ukurannya kekecilan (kurang melar).",
+    "status": "pending"
+  },
+  {
+    "slug": "misteri-jemuran-hilang-saat-maghrib",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Halaman belakang rumah warga",
+    "horror_trope": "Kain putih terbang yang dikira pocong loncat",
+    "twist_premise": "Itu cuma sprei yang nyangkut di atas drone bocah desa yang lagi eksperimen bikin konten 'Pocong Racing'.",
     "status": "pending"
   }
 ]
