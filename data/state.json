@@ -1,11 +1,13 @@
 {
   "processed_slugs": [
-    "ketukan-jendela-kos-lantai-tiga"
+    "ketukan-jendela-kos-lantai-tiga",
+    "penumpang-terakhir-lift-apartemen",
+    "bayangan-di-pos-ronda-ujung-desa"
   ],
   "used_settings": [],
   "used_twists": [],
-  "total_published": 2,
-  "last_run_utc": "2026-12-27T15:58:26.351128+00:00",
+  "total_published": 4,
+  "last_run_utc": "2026-12-28T20:01:45.943142+00:00",
   "history": [
     {
       "slug": "ketukan-jendela-kos-lantai-tiga",
@@ -28,6 +30,28 @@
       "tiktok_publish_id": null,
       "publish_at": "2026-12-28T09:00:00+08:00",
       "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/langkah-kaki-di-lorong-kantor-lembur/langkah-kaki-di-lorong-kantor-lembur.mp4"
+    },
+    {
+      "slug": "penumpang-terakhir-lift-apartemen",
+      "setting_type": "kota",
+      "protagonist": "bimo",
+      "horror_trope": "Lampu lift mati nyala, pintu kebuka di lantai gelap dan ada tangan pucat menahan pintu",
+      "twist_archetype": "salah paham tetangga",
+      "youtube_id": "WfnrNEncsMw",
+      "tiktok_publish_id": null,
+      "publish_at": "2026-12-30T09:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/penumpang-terakhir-lift-apartemen/penumpang-terakhir-lift-apartemen.mp4"
+    },
+    {
+      "slug": "bayangan-di-pos-ronda-ujung-desa",
+      "setting_type": "desa",
+      "protagonist": "pak_slamet",
+      "horror_trope": "Kentongan berbunyi sendiri dan sosok hitam duduk diam menunduk di pojok pos",
+      "twist_archetype": "salah paham objek sehari-hari",
+      "youtube_id": "cX52e3u-Skk",
+      "tiktok_publish_id": null,
+      "publish_at": "2026-12-30T13:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/bayangan-di-pos-ronda-ujung-desa/bayangan-di-pos-ronda-ujung-desa.mp4"
     }
   ]
 }
