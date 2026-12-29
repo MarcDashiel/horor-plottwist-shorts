@@ -1,7 +1,7 @@
 # Channel Performance Report
 
-- **Last Synced (UTC):** 2026-12-28T19:51:37.508685+00:00
-- **Sampled Shorts:** 3
-- **Channel Median Baseline:** 1,194 views
-- **3x Hit Threshold:** 3,582 views
+- **Last Synced (UTC):** 2026-12-29T16:59:46.609305+00:00
+- **Sampled Shorts:** 5
+- **Channel Median Baseline:** 1,202 views
+- **3x Hit Threshold:** 3,606 views
 - **Detected Hits:** 0

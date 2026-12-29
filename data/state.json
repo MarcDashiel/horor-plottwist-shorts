@@ -2,12 +2,14 @@
   "processed_slugs": [
     "ketukan-jendela-kos-lantai-tiga",
     "penumpang-terakhir-lift-apartemen",
-    "bayangan-di-pos-ronda-ujung-desa"
+    "bayangan-di-pos-ronda-ujung-desa",
+    "orderan-misterius-drive-thru-subuh",
+    "teror-orang-orangan-sawah-joget"
   ],
   "used_settings": [],
   "used_twists": [],
-  "total_published": 4,
-  "last_run_utc": "2026-12-28T20:01:45.943142+00:00",
+  "total_published": 6,
+  "last_run_utc": "2026-12-29T17:09:05.547587+00:00",
   "history": [
     {
       "slug": "ketukan-jendela-kos-lantai-tiga",
@@ -52,6 +54,28 @@
       "tiktok_publish_id": null,
       "publish_at": "2026-12-30T13:00:00+08:00",
       "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/bayangan-di-pos-ronda-ujung-desa/bayangan-di-pos-ronda-ujung-desa.mp4"
+    },
+    {
+      "slug": "orderan-misterius-drive-thru-subuh",
+      "setting_type": "kota",
+      "protagonist": "bimo",
+      "horror_trope": "Pelanggan tanpa wajah di jendela pesanan",
+      "twist_archetype": "hantu butuh fasilitas duniawi",
+      "youtube_id": "4UJMN03B4Vk",
+      "tiktok_publish_id": null,
+      "publish_at": "2026-12-31T09:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/orderan-misterius-drive-thru-subuh/orderan-misterius-drive-thru-subuh.mp4"
+    },
+    {
+      "slug": "teror-orang-orangan-sawah-joget",
+      "setting_type": "desa",
+      "protagonist": "pak_slamet",
+      "horror_trope": "Bayangan putih melambai di kebun pisang",
+      "twist_archetype": "Kambing makan spanduk",
+      "youtube_id": "GYN8rbyUqGg",
+      "tiktok_publish_id": null,
+      "publish_at": "2026-12-31T13:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/teror-orang-orangan-sawah-joget/teror-orang-orangan-sawah-joget.mp4"
     }
   ]
 }
