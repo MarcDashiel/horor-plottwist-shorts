@@ -4,12 +4,14 @@
     "penumpang-terakhir-lift-apartemen",
     "bayangan-di-pos-ronda-ujung-desa",
     "orderan-misterius-drive-thru-subuh",
-    "teror-orang-orangan-sawah-joget"
+    "teror-orang-orangan-sawah-joget",
+    "treadmill-jalan-sendiri-jam-dua",
+    "hajatan-gaib-di-balai-desa"
   ],
   "used_settings": [],
   "used_twists": [],
-  "total_published": 6,
-  "last_run_utc": "2026-12-29T17:09:05.547587+00:00",
+  "total_published": 8,
+  "last_run_utc": "2026-12-30T19:19:03.927139+00:00",
   "history": [
     {
       "slug": "ketukan-jendela-kos-lantai-tiga",
@@ -76,6 +78,28 @@
       "tiktok_publish_id": null,
       "publish_at": "2026-12-31T13:00:00+08:00",
       "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/teror-orang-orangan-sawah-joget/teror-orang-orangan-sawah-joget.mp4"
+    },
+    {
+      "slug": "treadmill-jalan-sendiri-jam-dua",
+      "setting_type": "kota",
+      "protagonist": "bimo",
+      "horror_trope": "Alat gym bergerak sendiri dan suara nafas tersengal",
+      "twist_archetype": "ghost calorie insecure",
+      "youtube_id": "9vqSwNxpldo",
+      "tiktok_publish_id": null,
+      "publish_at": "2027-01-01T09:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/treadmill-jalan-sendiri-jam-dua/treadmill-jalan-sendiri-jam-dua.mp4"
+    },
+    {
+      "slug": "hajatan-gaib-di-balai-desa",
+      "setting_type": "desa",
+      "protagonist": "pak_slamet",
+      "horror_trope": "Bayangan putih tinggi melambai di kegelapan kebun pisang",
+      "twist_archetype": "salah paham objek sehari-hari",
+      "youtube_id": "SDlqPOtjvkQ",
+      "tiktok_publish_id": null,
+      "publish_at": "2027-01-01T13:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/hajatan-gaib-di-balai-desa/hajatan-gaib-di-balai-desa.mp4"
     }
   ]
 }

@@ -80,7 +80,7 @@
     "location_theme": "Gym apartemen yang sepi",
     "horror_trope": "Alat gym bergerak sendiri dan suara nafas tersengal",
     "twist_premise": "Hantunya adalah 'ghost calorie' yang beneran pengen diet karena merasa keberatan beban dosa pas mau ditimbang.",
-    "status": "pending"
+    "status": "done"
   },
   {
     "slug": "hajatan-gaib-di-balai-desa",
@@ -89,7 +89,7 @@
     "location_theme": "Balai desa tua",
     "horror_trope": "Suara gamelan pengiring pengantin di tengah malam",
     "twist_premise": "Bukan hajatan setan, tapi Pak RT lagi nyoba sound system baru yang dia beli online tapi nggak tau cara matiin Bluetooth-nya.",
-    "status": "pending"
+    "status": "done"
   },
   {
     "slug": "kurir-paket-salah-alam",
@@ -107,6 +107,60 @@
     "location_theme": "Halaman belakang rumah warga",
     "horror_trope": "Kain putih terbang yang dikira pocong loncat",
     "twist_premise": "Itu cuma sprei yang nyangkut di atas drone bocah desa yang lagi eksperimen bikin konten 'Pocong Racing'.",
+    "status": "pending"
+  },
+  {
+    "slug": "bioskop-midnight-sebelahan-sama-kunti",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Bioskop tua tengah kota",
+    "horror_trope": "Kursi kosong yang mendadak terisi saat lampu mati",
+    "twist_premise": "Kuntilanaknya ternyata penonton setia yang marah karena Bimo spoiler sepanjang film.",
+    "status": "pending"
+  },
+  {
+    "slug": "mancing-lele-tapi-dapat-siluman",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Sungai keramat pinggir desa",
+    "horror_trope": "Ikan yang bisa bicara dan meminta tumbal",
+    "twist_premise": "Siluman lele itu ternyata cuma warga yang lagi menyamar pakai kostum buat nakut-nakutin pencuri ikan.",
+    "status": "pending"
+  },
+  {
+    "slug": "laundry-kiloan-kain-kafan-nyasar",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Laundry self-service 24 jam",
+    "horror_trope": "Mesin cuci yang mengeluarkan darah dan suara rintihan",
+    "twist_premise": "Ada hantu yang numpang nyuci kain kafan karena kena noda soto, darahnya cuma sirup yang tumpah.",
+    "status": "pending"
+  },
+  {
+    "slug": "tuyul-magang-salah-curi-dompet",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Rumah warga saat ronda",
+    "horror_trope": "Sosok kecil gundul yang lari di kegelapan",
+    "twist_premise": "Tuyulnya masih magang dan malah mencuri dompet berisi kartu mainan anak-anak bukannya uang asli.",
+    "status": "pending"
+  },
+  {
+    "slug": "eskalator-mall-menuju-alam-lain",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Pusat perbelanjaan yang sudah tutup",
+    "horror_trope": "Eskalator yang tidak ada ujungnya saat dinaiki",
+    "twist_premise": "Bimo tidak sadar dia jalan di eskalator yang arahnya turun padahal dia mau naik sambil main HP.",
+    "status": "pending"
+  },
+  {
+    "slug": "genderuwo-curhat-masalah-sengketa-tanah",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Pohon beringin besar belakang balai desa",
+    "horror_trope": "Bayangan raksasa berbulu yang menghalangi jalan",
+    "twist_premise": "Genderuwonya tidak mau ganggu, cuma mau minta tolong Pak Slamet urus sertifikat tanah pohonnya yang mau digusur.",
     "status": "pending"
   }
 ]
