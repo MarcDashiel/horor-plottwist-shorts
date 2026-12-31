@@ -6,12 +6,14 @@
     "orderan-misterius-drive-thru-subuh",
     "teror-orang-orangan-sawah-joget",
     "treadmill-jalan-sendiri-jam-dua",
-    "hajatan-gaib-di-balai-desa"
+    "hajatan-gaib-di-balai-desa",
+    "kurir-paket-salah-alam",
+    "misteri-jemuran-hilang-saat-maghrib"
   ],
   "used_settings": [],
   "used_twists": [],
-  "total_published": 8,
-  "last_run_utc": "2026-12-30T19:19:03.927139+00:00",
+  "total_published": 10,
+  "last_run_utc": "2026-12-31T17:10:11.572743+00:00",
   "history": [
     {
       "slug": "ketukan-jendela-kos-lantai-tiga",
@@ -100,6 +102,28 @@
       "tiktok_publish_id": null,
       "publish_at": "2027-01-01T13:00:00+08:00",
       "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/hajatan-gaib-di-balai-desa/hajatan-gaib-di-balai-desa.mp4"
+    },
+    {
+      "slug": "kurir-paket-salah-alam",
+      "setting_type": "kota",
+      "protagonist": "bimo",
+      "horror_trope": "Kurir pucat yang bawa paket berbau kembang kantil",
+      "twist_archetype": "salah kirim barang",
+      "youtube_id": "NtKcy0QL4XQ",
+      "tiktok_publish_id": null,
+      "publish_at": "2027-01-02T09:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/kurir-paket-salah-alam/kurir-paket-salah-alam.mp4"
+    },
+    {
+      "slug": "misteri-jemuran-hilang-saat-maghrib",
+      "setting_type": "desa",
+      "protagonist": "pak_slamet",
+      "horror_trope": "Kain putih terbang yang dikira pocong loncat",
+      "twist_archetype": "salah sangka benda dan hewan",
+      "youtube_id": "VQWgxHPL1_U",
+      "tiktok_publish_id": null,
+      "publish_at": "2027-01-02T13:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/misteri-jemuran-hilang-saat-maghrib/misteri-jemuran-hilang-saat-maghrib.mp4"
     }
   ]
 }
