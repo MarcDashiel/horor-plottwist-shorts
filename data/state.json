@@ -8,12 +8,14 @@
     "treadmill-jalan-sendiri-jam-dua",
     "hajatan-gaib-di-balai-desa",
     "kurir-paket-salah-alam",
-    "misteri-jemuran-hilang-saat-maghrib"
+    "misteri-jemuran-hilang-saat-maghrib",
+    "bioskop-midnight-sebelahan-sama-kunti",
+    "mancing-lele-tapi-dapat-siluman"
   ],
   "used_settings": [],
   "used_twists": [],
-  "total_published": 10,
-  "last_run_utc": "2026-12-31T17:10:11.572743+00:00",
+  "total_published": 12,
+  "last_run_utc": "2027-01-01T17:18:35.922954+00:00",
   "history": [
     {
       "slug": "ketukan-jendela-kos-lantai-tiga",
@@ -124,6 +126,28 @@
       "tiktok_publish_id": null,
       "publish_at": "2027-01-02T13:00:00+08:00",
       "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/misteri-jemuran-hilang-saat-maghrib/misteri-jemuran-hilang-saat-maghrib.mp4"
+    },
+    {
+      "slug": "bioskop-midnight-sebelahan-sama-kunti",
+      "setting_type": "kota",
+      "protagonist": "bimo",
+      "horror_trope": "Kursi kosong yang mendadak terisi saat lampu mati",
+      "twist_archetype": "hantu yang benci spoiler",
+      "youtube_id": "6gnFRHJhqhQ",
+      "tiktok_publish_id": null,
+      "publish_at": "2027-01-03T09:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/bioskop-midnight-sebelahan-sama-kunti/bioskop-midnight-sebelahan-sama-kunti.mp4"
+    },
+    {
+      "slug": "mancing-lele-tapi-dapat-siluman",
+      "setting_type": "desa",
+      "protagonist": "pak_slamet",
+      "horror_trope": "Ikan yang bisa bicara dan meminta tumbal",
+      "twist_archetype": "mistaken identity comedy",
+      "youtube_id": "Y_6019tudFg",
+      "tiktok_publish_id": null,
+      "publish_at": "2027-01-03T13:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/mancing-lele-tapi-dapat-siluman/mancing-lele-tapi-dapat-siluman.mp4"
     }
   ]
 }
