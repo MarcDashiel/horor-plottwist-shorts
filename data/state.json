@@ -10,12 +10,14 @@
     "kurir-paket-salah-alam",
     "misteri-jemuran-hilang-saat-maghrib",
     "bioskop-midnight-sebelahan-sama-kunti",
-    "mancing-lele-tapi-dapat-siluman"
+    "mancing-lele-tapi-dapat-siluman",
+    "laundry-kiloan-kain-kafan-nyasar",
+    "tuyul-magang-salah-curi-dompet"
   ],
   "used_settings": [],
   "used_twists": [],
-  "total_published": 12,
-  "last_run_utc": "2027-01-01T17:18:35.922954+00:00",
+  "total_published": 14,
+  "last_run_utc": "2027-01-02T16:08:46.218748+00:00",
   "history": [
     {
       "slug": "ketukan-jendela-kos-lantai-tiga",
@@ -148,6 +150,28 @@
       "tiktok_publish_id": null,
       "publish_at": "2027-01-03T13:00:00+08:00",
       "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/mancing-lele-tapi-dapat-siluman/mancing-lele-tapi-dapat-siluman.mp4"
+    },
+    {
+      "slug": "laundry-kiloan-kain-kafan-nyasar",
+      "setting_type": "kota",
+      "protagonist": "bimo",
+      "horror_trope": "Mesin cuci yang mengeluarkan darah dan suara rintihan",
+      "twist_archetype": "Ghost daily problems",
+      "youtube_id": "E-4mQ9PKIRA",
+      "tiktok_publish_id": null,
+      "publish_at": "2027-01-04T09:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/laundry-kiloan-kain-kafan-nyasar/laundry-kiloan-kain-kafan-nyasar.mp4"
+    },
+    {
+      "slug": "tuyul-magang-salah-curi-dompet",
+      "setting_type": "desa",
+      "protagonist": "pak_slamet",
+      "horror_trope": "Sosok putih tinggi yang melambai-lambai di kegelapan kebun pisang",
+      "twist_archetype": "salah sangka benda mati",
+      "youtube_id": "gx0NxRLQW4M",
+      "tiktok_publish_id": null,
+      "publish_at": "2027-01-04T13:00:00+08:00",
+      "output_mp4": "/home/runner/work/horor-plottwist-shorts/horor-plottwist-shorts/output/tuyul-magang-salah-curi-dompet/tuyul-magang-salah-curi-dompet.mp4"
     }
   ]
 }

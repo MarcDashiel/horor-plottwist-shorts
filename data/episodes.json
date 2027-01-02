@@ -134,7 +134,7 @@
     "location_theme": "Laundry self-service 24 jam",
     "horror_trope": "Mesin cuci yang mengeluarkan darah dan suara rintihan",
     "twist_premise": "Ada hantu yang numpang nyuci kain kafan karena kena noda soto, darahnya cuma sirup yang tumpah.",
-    "status": "pending"
+    "status": "done"
   },
   {
     "slug": "tuyul-magang-salah-curi-dompet",
@@ -143,7 +143,7 @@
     "location_theme": "Rumah warga saat ronda",
     "horror_trope": "Sosok kecil gundul yang lari di kegelapan",
     "twist_premise": "Tuyulnya masih magang dan malah mencuri dompet berisi kartu mainan anak-anak bukannya uang asli.",
-    "status": "pending"
+    "status": "done"
   },
   {
     "slug": "eskalator-mall-menuju-alam-lain",
@@ -161,6 +161,60 @@
     "location_theme": "Pohon beringin besar belakang balai desa",
     "horror_trope": "Bayangan raksasa berbulu yang menghalangi jalan",
     "twist_premise": "Genderuwonya tidak mau ganggu, cuma mau minta tolong Pak Slamet urus sertifikat tanah pohonnya yang mau digusur.",
+    "status": "pending"
+  },
+  {
+    "slug": "vending-machine-kopi-campur-kembang",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Area istirahat kantor lembur",
+    "horror_trope": "Mesin otomatis yang beroperasi sendiri",
+    "twist_premise": "Bimo mau beli kopi susu tapi mesinnya malah keluar air mawar dan kembang tujuh rupa gara-gara mesinnya dirasuki arwah barista yang meninggal saat shift malam.",
+    "status": "pending"
+  },
+  {
+    "slug": "wifi-gratis-kuburan-desa-sebelah",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Balai desa dekat pemakaman",
+    "horror_trope": "Sinyal misterius dari alam lain",
+    "twist_premise": "Pak Slamet dan warga girang ada WiFi kencang di balai desa, tapi ternyata password-nya harus pakai tanggal kematian warga yang belum genap 40 hari.",
+    "status": "pending"
+  },
+  {
+    "slug": "cucian-mobil-otomatis-langganan-kunti",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Car wash otomatis 24 jam",
+    "horror_trope": "Penampakan di kaca mobil yang berbusa",
+    "twist_premise": "Bimo kaget lihat rambut panjang di kaca mobil pas dicuci, ternyata ada Kuntilanak yang numpang keramas pakai sabun wax premium biar rambutnya glowing.",
+    "status": "pending"
+  },
+  {
+    "slug": "pocong-jualan-sayur-keliling-subuh",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Gang perumahan warga desa",
+    "horror_trope": "Suara lonceng atau ketukan di pagi buta",
+    "twist_premise": "Pak Slamet ngira itu tukang sayur langganan, padahal Pocong yang lagi cari modal buat bayar denda karena kain kafannya nggak sengaja terbawa tukang laundry.",
+    "status": "pending"
+  },
+  {
+    "slug": "coworking-space-teman-meja-bolong",
+    "setting_type": "kota",
+    "protagonist": "bimo",
+    "location_theme": "Coworking space hits",
+    "horror_trope": "Teman kerja yang tidak menapak tanah",
+    "twist_premise": "Bimo satu meja sama mbak-mbak cantik yang fokus banget ngetik, pas pulpen bimo jatuh dia baru sadar kalau mbaknya itu Sundel Bolong yang lagi dikejar deadline UI/UX.",
+    "status": "pending"
+  },
+  {
+    "slug": "penunggu-jembatan-minta-upeti-indomie",
+    "setting_type": "desa",
+    "protagonist": "pak_slamet",
+    "location_theme": "Jembatan tua penghubung desa",
+    "horror_trope": "Penghuni jembatan yang minta tumbal",
+    "twist_premise": "Setiap lewat jembatan motor Pak Slamet selalu mogok, kirain minta tumbal nyawa, ternyata setannya cuma minta disuapin Indomie goreng telor setengah matang.",
     "status": "pending"
   }
 ]
